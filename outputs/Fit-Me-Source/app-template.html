@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101917">
+<title>Fit-Me · Final</title>
+<style>
+:root{color-scheme:dark;--bg:#101917;--panel:#182622;--line:#35473e;--mint:#baf57b;--muted:#b8c8bc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5faf5;font:16px system-ui,sans-serif}
+main{width:min(100%,760px);margin:auto;padding:24px 16px 44px}
+header,.row,.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header span,small,.muted{color:var(--muted)}
+h1{font-size:2rem;margin:0;letter-spacing:-.06em} h2{margin:0 0 10px} h3{margin:0}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#23352c;padding:10px 12px;min-height:44px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.primary,[aria-pressed=true]{background:var(--mint);color:#132016;border-color:var(--mint);font-weight:700}
+.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;background:radial-gradient(ellipse at 78% 55%,#30533b,var(--panel) 65%)}
+#intro .figure{max-height:270px}
+.hero h2{font-size:clamp(1.25rem,4.5vw,2.2rem);letter-spacing:-.05em;overflow-wrap:anywhere}
+#coach p{margin:8px 0}
+#coach-action{margin-top:8px}
+.figure{display:block;width:100%;max-height:220px;background:#edf4e9;border-radius:12px}
+#figure-choice{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.days button{padding:7px 2px;font-size:.85rem}.days small{display:block;color:inherit}
+ul{padding:0;list-style:none;margin:10px 0}li{border-top:1px solid var(--line);padding:8px 0}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
+input{width:100%;min-width:0}select{max-width:38vw}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;height:100%;background:#1e3027}
+.card>*{pointer-events:none}
+.card .figure{height:96px}.card small{margin-top:auto}
+dialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:inherit;padding:18px}
+dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-variant-numeric:tabular-nums;font-size:2rem}
+#pages{margin-top:10px}
+
+#categories{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+#categories button{padding:10px 3px}
+#cards h3{margin:18px 0 10px;font-size:1rem;color:var(--mint)}
+.card{padding:8px;gap:7px;overflow-wrap:anywhere}
+.card .figure{height:auto;aspect-ratio:1.24}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(128px,45%),1fr))}
+.grid .card{max-width:230px}
+#variant{max-width:100%;width:100%;margin:8px 0}
+#library{scroll-margin-top:10px}
+.gym-tile{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:10/9;background:#f6f6f6;border-radius:10px}.gym-tile img{position:absolute;width:600%;height:500%;max-width:none;display:block}#gym-motion{width:min(94vw,450px)}#gym-motion .gym-tile{margin-top:12px}.athletic-preview{display:block;width:100%;aspect-ratio:10/9;border-radius:10px;overflow:hidden;background:#fafbfe}.athletic-preview .figure{width:100%;height:100%;aspect-ratio:auto}.blender-count{position:absolute;inset:0;display:grid;place-items:center;opacity:.25;color:#152a69;font-size:6rem;font-weight:900;pointer-events:none}#physical-stage canvas{height:auto;max-height:330px;object-fit:contain}.motion-origin{color:var(--muted);font-size:.8rem;margin:8px 0 0}#cards details summary{padding:10px 0;cursor:pointer}
+.jackknife-svg{display:block;width:100%;height:100%;background:#fff;object-fit:contain;border-radius:inherit}
+#jackknife-detail{width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#15211d}
+#jackknife-detail[open]{display:flex;flex-direction:column;gap:12px}
+#jackknife-title{margin:0;font-size:clamp(1.25rem,5vw,1.8rem)}
+#jackknife-large{min-height:210px;flex:1;border-radius:16px;background:white;overflow:hidden}
+#jackknife-actions{width:min(100%,650px);margin:auto;color:#e2ebe5}
+#jackknife-actions p{margin:0 0 10px;color:#c6d4cc}
+#jackknife-actions .row>button{flex:1;min-height:50px}
+#jackknife-day{margin-top:10px}
+#jackknife-day[hidden]{display:none}
+#jackknife-message:not(:empty){padding-top:8px}
+#live-pose:has(.jackknife-svg){min-height:240px}
+#jackknife-rep-choice{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+#jackknife-reps{width:78px;flex:none}
+.guided-workout-stage{container-type:size}
+.guided-workout-stage > .guided-workout-reps{position:absolute;inset:0 0 auto;height:24%;display:grid;place-items:center;color:var(--rep-color,#22549b);font:900 min(23cqh,43cqw)/1 system-ui;letter-spacing:-.06em;opacity:.30;pointer-events:none}
+.guided-workout-reps:empty{display:none}
+#step,#progress-label{font-variant-numeric:tabular-nums}
+.jackknife-stats{margin:0;border:1px solid #40536c;border-radius:12px;padding:9px 12px}
+#session.jackknife-session[open]{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:16px}
+#session.jackknife-session #session-demo{position:relative;flex:1;display:flex;min-height:200px;background:#fff;border-radius:16px;overflow:hidden}
+#session.jackknife-session #step{order:1;border:1px solid #40536c;border-radius:10px;padding:8px 10px;margin:0}
+#session.jackknife-session #session-cue,#session.jackknife-session #clock,#session.jackknife-session > .row:last-child{order:2}
+</style>
+<style>
+#launch{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#202d43,#0b1120 72%);overflow:hidden}
+#launch svg{width:min(100vw,480px,73dvh);height:auto;display:block}
+#launch button{position:absolute;right:18px;top:max(18px,env(safe-area-inset-top));background:transparent;border:0;color:#c2ccdc;font-size:14px}
+#launch[hidden]{display:none}
+</style>
+<section id="launch" aria-label="Fit-Me is loading">
+  <svg viewBox="0 0 390 510" role="img" aria-label="A female athlete stands from a squat with a barbell. Fit-Me tags hang from the bar.">
+    <defs>
+      <linearGradient id="metal" x2="0" y2="1">
+        <stop stop-color="#f2f7ff"/><stop offset=".45" stop-color="#adbed3"/><stop offset="1" stop-color="#566b85"/>
+      </linearGradient>
+      <linearGradient id="coral" x2=".8" y2="1">
+        <stop stop-color="#ff9560"/><stop offset="1" stop-color="#ff574c"/>
+      </linearGradient>
+      <g id="plates">
+        <rect x="124" y="-24" width="10" height="48" rx="4" fill="#7488a1"/>
+        <rect x="135" y="-37" width="17" height="74" rx="5" fill="url(#coral)"/>
+        <rect x="139" y="-32" width="3" height="64" rx="1.5" fill="#ffbd8e"/>
+        <rect x="153" y="-30" width="12" height="60" rx="4" fill="#344963" stroke="#698099"/>
+        <rect x="166" y="-10" width="6" height="20" rx="2" fill="#b8c9dd"/>
+      </g>
+      <g id="grip">
+        <path d="M29 7Q44 6 55 33L68 4" stroke="#bc6147" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M31 4Q44 6 55 29L68 0" stroke="#f3a377" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M59 5L74 10L71 19L56 14Z" fill="#263751"/>
+        <rect x="60" y="-9" width="18" height="16" rx="6" fill="#ffb68a"/>
+        <path d="M65 -6V0M70 -6V0M74 -5V0" stroke="#be674a" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g id="shoe">
+        <path d="M44 390H64L68 403L84 411Q89 413 88 420H42Z" fill="#f3f6fb"/>
+        <path d="M43 398L65 397L70 404L54 411L43 408Z" fill="url(#coral)"/>
+        <path d="M42 418H88" stroke="#91a3bb" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 407L68 404M65 410L73 407" stroke="#394b65" stroke-width="2"/>
+      </g>
+    </defs>
+    <g transform="translate(195 0)">
+      <circle cx="0" cy="235" r="151" fill="#263550" opacity=".34"/>
+      <ellipse cy="423" rx="126" ry="8" fill="#070d18" opacity=".65"/>
+      <g id="splash-legs"></g>
+      <use href="#shoe"/><use href="#shoe" transform="scale(-1 1)"/>
+      <g id="lift" transform="translate(0 224)">
+        <rect x="-185" y="-4" width="370" height="9" rx="4" fill="url(#metal)"/>
+        <use href="#plates"/><use href="#plates" transform="scale(-1 1)"/>
+        <path d="M-14 -43Q-38 -46 -41 -13T-54 13Q-30 16 -27 -11T-11 -25Z" fill="#241c2a"/>
+        <path d="M-11 -26L-12 -9L-32 1L-18 37H18L32 1L12 -9L11 -26Z" fill="#dc825d"/>
+        <use href="#grip"/><use href="#grip" transform="scale(-1 1)"/>
+        <path d="M-30 -1L-18 -7Q0 20 18 -7L30 -1Q29 20 38 27L25 58H-25L-38 27Q-29 20 -30 -1Z" fill="url(#coral)"/>
+        <path d="M-35 31Q0 48 35 31L25 58H-25Z" fill="#e44946"/>
+        <path d="M-25 57H25L27 80H-27Z" fill="#ee956d"/>
+        <path d="M-28 74Q0 82 28 74L37 110L0 125L-37 110Z" fill="#334669"/>
+        <path d="M-29 78Q0 88 29 78" stroke="#52698f" stroke-width="5" fill="none"/>
+        <ellipse cy="-36" rx="24" ry="29" fill="#241c2a"/>
+        <circle cx="-15" cy="-58" r="12" fill="#302331"/>
+        <path d="M-19 -43Q-22 -19 0 -12Q22 -19 19 -43L8 -51Q-3 -40 -19 -43Z" fill="#ffb58a"/>
+        <path d="M-14 -35Q-10 -38 -6 -35M6 -35Q10 -38 14 -35" fill="none" stroke="#593528" stroke-width="2.2" stroke-linecap="round"/>
+        <g fill="#3e2830"><circle cx="-10" cy="-31" r="1.7"/><circle cx="10" cy="-31" r="1.7"/></g>
+        <path d="M-5 -22Q0 -18 5 -22" stroke="#ae4d43" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g id="logo-tags"></g>
+      </g>
+    </g>
+    <rect x="116" y="475" width="158" height="4" rx="2" fill="#35445e"/>
+    <rect id="load-line" x="116" y="475" width="0" height="4" rx="2" fill="#ff805d"/>
+  </svg>
+  <span style="position:absolute;top:30px;left:22px;color:#ffab85;font-weight:650">Fit-Me · Final</span>
+  <button id="skip-launch">Skip</button>
+</section>
+<style>
+#onboard{position:fixed;inset:0;z-index:15;background:radial-gradient(ellipse at 70% 0,#202d43,#0b1120 67%);color:#f4f7fe;font-family:system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}
+#wizard{max-width:500px;margin:auto;height:100%;min-height:410px;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));gap:16px}
+#onboard button,#onboard input{color:inherit;background:#19263c;border:1px solid #35455e;border-radius:16px;transition:background .18s,transform .18s,border-color .18s}
+#onboard button:active{transform:scale(.97)}
+#onboard :focus-visible{outline:2px solid #ff936a;outline-offset:2px}
+#onboard input{padding:16px;font-size:1.05rem}
+#onboard input::placeholder{color:#9eacc0}
+#onboard .accent{color:#ff9067}
+#onboard #forward{width:100%;font-weight:750;color:#151c2e;background:linear-gradient(115deg,#ff9966,#ff6154);border:0;min-height:55px}
+#onboard #back{padding:0;background:transparent;border:0;color:#d2def0}
+#wizard header{flex-wrap:nowrap}
+#track{height:5px;border-radius:8px;background:#34455e;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#ff9761,#ff574c);transition:width .35s ease;border-radius:inherit}
+#question{min-height:0;flex:1;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:5px}
+#question h2,#returning h2{font-size:clamp(1.6rem,6vw,2.25rem);line-height:1.13;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+#question p,#storage-message{margin:0;color:#bed0e6;line-height:1.45}
+#question h2:focus{outline:none}
+.age-list{display:grid;gap:9px;padding:4px;flex:none}
+.age-list label{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:12px 16px;background:#19263c;border:1px solid #35455e;border-radius:16px;cursor:pointer;touch-action:pan-y;transition:background .15s,border-color .15s}
+#onboard .age-list input{position:absolute;inset:0;opacity:0;height:100%;width:100%;margin:0;padding:0;border:0;cursor:pointer;touch-action:pan-y}
+.age-list label::after{content:'';width:20px;height:20px;border-radius:50%;border:2px solid #8799b2;pointer-events:none}
+.age-list label.selected{background:#392a32;border-color:#ff895e;color:#ffab85;font-weight:700}
+.age-list label.selected::after{content:'✓';background:#ff895e;border-color:#ff895e;color:#101829;text-align:center;line-height:20px}
+.age-list label:focus-within{outline:2px solid #ff936a;outline-offset:2px}
+.options{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding:5px 5px 12px;scrollbar-width:thin;flex-shrink:0}
+.options button{display:flex;align-items:center;text-align:left;gap:12px;padding:14px 16px;min-height:54px;flex:none}
+.options button::after{content:'';margin-left:auto;border:1.5px solid #8799b2;border-radius:50%;height:18px;width:18px;flex:none}
+#onboard button[aria-pressed=true]{border-color:#ff895e;color:#ffab85;background:#392a32;transform:scale(1.012)}
+.options button[aria-pressed=true]::after{content:'✓';font-size:14px;text-align:center;line-height:18px;background:#ff895e;color:#101829;border-color:#ff895e}
+#onboard small{display:block;font-size:.89rem;line-height:1.4;color:#c0ccdf;margin-top:5px;font-weight:400}
+.options svg{width:45px;flex:none;color:#ff926a}
+#question .chips{display:flex;flex-wrap:wrap;gap:8px;overflow:auto;padding:5px;min-height:100px}
+.chips button{font-size:.94rem;border-radius:24px!important}
+.drums{display:flex;justify-content:center;align-items:center;gap:12px;margin:auto 0;min-height:240px;position:relative}
+.drums::before{content:'';position:absolute;inset:calc(50% - 24px) 0;background:#382933;border-block:1px solid #ff875d;border-radius:12px;pointer-events:none}
+.drums b{z-index:1;color:#ff996e}
+.drum{width:26%;height:240px;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;padding:96px 0;mask-image:linear-gradient(transparent,#000 33%,#000 67%,transparent)}
+#onboard .drum button{width:100%;display:block;scroll-snap-align:center;height:48px;background:transparent;border:none;color:#a9bad2;font-size:1.35rem;padding:0;font-variant-numeric:tabular-nums}
+#onboard .drum button[aria-pressed=true]{color:#ffac87;font-size:1.75rem}
+#returning{height:100%;display:grid;place-content:center;text-align:center;gap:18px;padding:30px;max-width:520px;margin:auto}
+#returning[hidden],#wizard[hidden]{display:none}
+#returning svg{margin:auto;width:105px;color:#ff805d;stroke-dasharray:200;animation:pulseLine 1.2s ease-out}
+@keyframes pulseLine{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#onboard *{animation:none!important;transition:none!important}}
+</style>
+<section id="onboard" hidden inert>
+  <div id="wizard">
+    <header><button id="back">Back</button><strong>Fit<span class="accent">-Me</span></strong><span id="step-count"></span></header>
+    <div id="track" role="progressbar" aria-label="Profile progress" aria-valuemin="0" aria-valuemax="6"><div id="fill"></div></div>
+    <div id="question"></div>
+    <div id="storage-message" hidden role="status"></div>
+    <button id="forward">Next</button>
+  </div>
+  <div id="returning" hidden role="status">
+    <svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 32H26L39 9L54 52L66 23L75 32H95"/></svg>
+    <h2 id="greeting"></h2>
+  </div>
+</section>
+<style>
+#warmup,#music-menu{background:radial-gradient(ellipse at 60% 0,#202d43,#0b1120 75%);color:#f4f7fe}
+#warmup{position:fixed;inset:0;z-index:16;overflow:auto;overscroll-behavior:contain}
+#warmup article{max-width:510px;min-height:100%;margin:auto;padding:22px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+#warmup button,#music-menu button,#music-menu input,#warmup input{background:#19263c;border:1px solid #40536c;color:#eef5ff;min-width:0}
+#warmup button[aria-pressed=true],#warmup .action{background:linear-gradient(110deg,#ff9966,#ff6154);color:#101829;font-weight:750;border-color:transparent}
+#warmup .action{min-height:54px;width:100%;margin-top:auto}
+#warmup h2{font-size:1.8rem;letter-spacing:-.04em;margin:0}
+#warmup p,#music-menu p{color:#bdcce1;margin:0;line-height:1.45}
+#warmup .kicker{color:#ff996e;font-weight:700}
+#warmup .row{flex-wrap:nowrap}
+#warmup .row>*{flex:1}
+#warmup header button{background:transparent;border:0}
+#warmup fieldset{border:0;margin:0;padding:0;min-width:0}
+#warmup legend{margin-bottom:10px;font-weight:650}
+#warmup .choice{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#warmup .choice input{grid-column:1/-1}
+#warmup .choice select{background:#19263c;color:white}
+#poses{background:#16243a;border:1px solid #36475f;border-radius:24px;display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:10px 0 16px;gap:4px;font-size:.92rem}
+#poses svg,#live-pose svg{display:block;width:100%;height:auto}
+#live-pose{display:grid;position:relative;place-items:center;min-height:220px;flex:1}
+#live-pose svg{max-height:44dvh}
+#rep-status{text-align:center;font-size:1.35rem;font-weight:750}
+#audio-bar{display:grid;gap:8px}
+#audio-controls{display:flex;align-items:center;gap:10px}
+#audio-controls[hidden]{display:none}
+#audio-controls input{flex:1;accent-color:#ff865e;padding:0}
+#equalizer{display:flex;align-items:center;gap:3px;height:28px}
+#equalizer i{background:#ff8861;width:3px;height:20px;border-radius:3px;animation:meters .65s infinite alternate ease-in-out;animation-play-state:paused}
+#equalizer.playing i{animation-play-state:running}
+#equalizer i:nth-child(2n){animation-delay:-.43s}
+#equalizer i:nth-child(3n){animation-delay:-.27s}
+@keyframes meters{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#music-menu{border-color:#415878}
+#music-menu input,#tracks button{width:100%;margin-top:12px}
+#music-menu small{color:#b4c5dd}
+#question .goals button{padding:12px;gap:10px}
+#question .goals svg{width:34px}
+#question .goals small{font-size:.84rem}
+#warm-entry{width:100%;margin-top:16px;background:linear-gradient(110deg,#ff9966,#ff6154);color:#101829;font-weight:750;min-height:54px}
+#warmup article:has(#begin-work){gap:10px;padding-block:12px}
+#warmup #poses svg{height:clamp(100px,18dvh,190px)}
+#warmup #poses{padding:4px 0 8px}
+#warmup #reps{grid-template-columns:repeat(4,1fr) 1.75fr}
+#warmup #reps input{grid-column:auto;padding:6px}
+#warmup #reps button{padding-inline:4px}
+#warmup #reps input::placeholder{color:#c0ccdf}
+#warmup article:has(#live-pose){height:100%;gap:10px;padding-block:14px}
+#warmup #live-pose{min-height:140px;overflow:hidden}
+#warmup #live-pose > .guided-workout-figure,.guided-workout-stage > .guided-workout-figure{position:absolute;inset:28% 0 0}
+#warmup #live-pose .jackknife-svg,.guided-workout-figure .jackknife-svg{height:100%;max-height:none}
+#warmup #poses,#warmup #live-pose,.card .figure,#demo .figure,#session-demo .figure{background:white;color:#242426}
+#warmup #live-pose{border-radius:24px}
+#warmup #pose-a,#warmup #pose-b{overflow:hidden}
+#warmup #pose-a{border-right:1px solid #dedede}
+#warmup #end-work{margin:0}
+</style>
+<section id="warmup" hidden aria-label="Today's Warmup">
+  <article id="warm-body"></article>
+</section>
+<dialog id="music-menu" aria-labelledby="music-title">
+  <header><h2 id="music-title">Select Your Music</h2><button id="dismiss-music">Close</button></header>
+  <p>Offline music · Public-domain melodies</p>
+  <input type="search" id="find-track" placeholder="Search tracks" aria-label="Search tracks">
+  <div id="tracks"></div>
+  <button id="silence">No music</button>
+</dialog>
+
+<main id="HomeScreen" inert>
+  <header><h1>Fit-Me</h1><label id="figure-choice">Figure <select id="figure-style"><option value="female">Female</option><option value="male">Male</option></select></label></header>
+  <button id="warm-entry">Today's Warmup</button>
+  <section class="hero">
+    <div><h2>Make your excecise habit easy, consistant and schduled</h2><button class="primary" id="browse">Browse exercises</button></div>
+    <div id="intro" role="img" aria-label="Front view of a figure rising from an overhead barbell squat"></div>
+  </section>
+  <section class="panel" id="coach" aria-labelledby="coach-title">
+    <h2 id="coach-title">Fit-Me Coach</h2>
+    <p id="coach-last"></p>
+    <p id="coach-next" class="muted"></p>
+    <button id="coach-action"></button>
+  </section>
+  <section class="panel" aria-labelledby="plan-title">
+    <div class="row"><h2 id="plan-title">Weekly plan</h2><button id="start" class="primary">Start session</button></div>
+    <div class="days" id="days" aria-label="Training day"></div>
+    <p id="plan-note" class="muted"></p>
+    <ul id="plan"></ul>
+    <button id="starter">Add sample workout</button>
+  </section>
+  <section class="panel" id="library" aria-labelledby="library-title">
+    <div class="row"><h2 id="library-title">Exercise library</h2><span id="count" class="muted"></span></div>
+
+    <div id="categories" aria-label="Exercise type">
+      <button>Gym</button><button>Physical</button><button>Yoga</button>
+    </div>
+    <input id="search" type="search" placeholder="Search this group" aria-label="Search this group">
+    <div id="cards"></div>
+  </section>
+</main>
+<dialog id="detail"><div class="row"><h2 id="exercise-name"></h2><button id="close-detail">Close</button></div><div id="demo"></div><p id="cue"></p><label>Movement style<select id="variant"></select></label><p id="pace" class="muted"></p><button id="add" class="primary"></button></dialog>
+<dialog id="session"><div class="row"><h2 id="session-name">Workout</h2><button id="end">Close</button></div><div id="session-demo"></div><p id="step" aria-live="polite"></p><p id="session-cue"></p><div class="row"><strong id="clock"></strong><button id="pause">Pause</button><button id="advance" class="primary">Next</button></div></dialog>
+<script>
+const exercises=Object.create(null);
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let figureStyle = 'female';
+try {
+  if (localStorage.getItem('fit-me-figure-v1') === 'male') figureStyle = 'male';
+} catch {}
+$('figure-style').value = figureStyle;
+$('figure-style').onchange = () => {
+  figureStyle = $('figure-style').value;
+  if (reduced.matches) drawAthlete(0);
+  renderLibrary();
+  try { localStorage.setItem('fit-me-figure-v1',figureStyle); } catch {}
+};
+const jackknifeId=1500;
+const approvedExercises=/*APPROVED_CATALOG*/[];
+const isGuidedExercise=id=>!!exercises[id];
+const guidedPlanKey=(id,trainingDay)=>id===jackknifeId?String(trainingDay):id+':'+trainingDay;
+let guidedPreviewId=jackknifeId;
+const jackknifeReps=10;
+let jackknifeTryReps=jackknifeReps;
+let jackknifePlanReps={};
+try{jackknifePlanReps=JSON.parse(localStorage.getItem('fit-me-jackknife-reps'))||{};}catch{}
+const validJackknifeReps=n=>Number.isInteger(n)&&n>=1&&n<=99;
+function plannedExercise(id,trainingDay){
+  const entry=exercises[id];
+  if(!isGuidedExercise(id))return entry;
+  const saved=jackknifePlanReps[guidedPlanKey(id,trainingDay)];
+  const reps=validJackknifeReps(saved)?saved:jackknifeReps;
+  return {...entry,defaultReps:reps,duration:(entry.repMs*reps*jackknifeSets+jackknifeRestMs)/1000};
+}
+function paintJackknifeRep(badge,rep){
+  const value=rep===null?'':String(rep);
+  if(badge.textContent===value)return;
+  badge.textContent=value;
+  if(rep===null)return;
+  const colors=['#214eaa','#7036a5','#ac315b','#a44917','#0c7668'];
+  badge.style.setProperty('--rep-color',colors[(rep-1)%colors.length]);
+  if(!reduced.matches)badge.animate([{scale:.92,opacity:.25},{scale:1.035,opacity:.35,offset:.58},{scale:1,opacity:.30}],{duration:340,easing:'ease-out'});
+}
+const jackknifeSets=2;
+const jackknifeRestMs=15000;
+for(const entry of approvedExercises){
+  exercises[entry.id]={...entry,variation:'Guided',
+    duration:(entry.repMs*jackknifeReps*jackknifeSets+jackknifeRestMs)/1000,
+    defaultReps:jackknifeReps,defaultSets:jackknifeSets};
+}
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let day = (new Date().getDay() + 6) % 7;
+let week = days.map(() => []);
+let storageAvailable = true;
+let lastSession = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('fit-me-week-v1'));
+  if (Array.isArray(saved) && saved.length === 7 && saved.every(Array.isArray)) {
+    week = saved.map(list => list.filter(id => Number.isInteger(id) && exercises[id]));
+  }
+} catch { storageAvailable = false; }
+try {
+  const saved = JSON.parse(localStorage.getItem('fit-me-last-session-v1'));
+  if (saved && Number.isFinite(saved.finishedAt) && Number.isInteger(saved.day) &&
+      days[saved.day] && Array.isArray(saved.completed) && Array.isArray(saved.planned)) {
+    lastSession = saved;
+  }
+} catch {}
+
+function localDateKey(date) {
+  return [date.getFullYear(),date.getMonth(),date.getDate()].join('-');
+}
+function renderCoach() {
+  const last = $('coach-last');
+  const next = $('coach-next');
+  const action = $('coach-action');
+  const now = new Date();
+  const today = (now.getDay() + 6) % 7;
+  if (lastSession) {
+    const names = lastSession.completed.map(id => exercises[id]?.name).filter(Boolean);
+    const date = new Date(lastSession.finishedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    last.textContent = 'Last session · ' + date + ' · ' + names.length + '/' + lastSession.planned.length +
+      ' timed exercises finished' + (names.length ? '. ' + names.join(', ') + '.' : '.');
+  } else {
+    last.textContent = 'Your first session will appear here once you start training.';
+  }
+  if (lastSession?.warmReps) last.textContent='Last warmup · '+lastSession.warmName+' · '+lastSession.warmReps+' timed reps';
+  const finishedToday = lastSession && !lastSession.warmReps && lastSession.day === today &&
+    lastSession.completed.length === lastSession.planned.length &&
+    localDateKey(new Date(lastSession.finishedAt)) === localDateKey(now);
+  const offsets = Array.from({length:7},(_,index) => index + (finishedToday ? 1 : 0));
+  const offset = offsets.find(value => week[(today+value)%7].length);
+  if (offset === undefined) {
+    next.textContent = 'Next · Add a sample workout to ' + days[day] + ' to try a guided session.';
+    action.textContent = 'Add sample workout';
+    action.onclick = () => $('starter').click();
+    return;
+  }
+  const suggestedDay = (today+offset)%7;
+  const plan = week[suggestedDay];
+  const exercise = exercises[plan[0]];
+  next.textContent = 'Next · ' + (offset === 0 ? 'Today' : offset === 7 ? 'Next ' + days[suggestedDay] : days[suggestedDay]) +
+    ' · ' + plan.length + (plan.length === 1 ? ' exercise. ' : ' exercises. ') +
+    'Start with ' + exercise.name + '. ' + exercise.cue;
+  action.textContent = 'View suggested workout';
+  action.onclick = () => { day = suggestedDay; renderPlan(); $('start').focus(); };
+}
+function save() {
+  try { localStorage.setItem('fit-me-week-v1',JSON.stringify(week)); }
+  catch { storageAvailable = false; }
+  renderPlan();
+}
+function renderPlan() {
+  $('days').replaceChildren(...days.map((name,i) => {
+    const button = document.createElement('button');
+    button.innerHTML = name + '<small>' + week[i].length + '</small>';
+    button.setAttribute('aria-pressed',i === day);
+    button.setAttribute('aria-label',name + ', ' + week[i].length + ' exercises');
+    button.onclick = () => { day = i; renderPlan(); };
+    return button;
+  }));
+  const list = week[day];
+  $('start').disabled = !list.length;
+  $('starter').hidden = !!list.length;
+  const seconds = Math.round(list.reduce((sum,id) => sum + plannedExercise(id,day).duration,0));
+  $('plan-note').textContent = (list.length ? days[day] + ' • ' + seconds + ' sec active time' : 'Choose a day and add exercises from the library.') + (storageAvailable ? '' : ' Browser storage unavailable. This plan lasts until you close the page.');
+  $('plan').replaceChildren(...list.map((id,index) => {
+    const item = document.createElement('li');
+    item.className = 'row';
+    const label = document.createElement('span');
+    label.textContent = exercises[id].name + ' · ' + exercises[id].variation;
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label','Remove ' + exercises[id].name);
+    remove.onclick = () => { list.splice(index,1); save(); };
+    item.append(label,remove);
+    return item;
+  }));
+  renderCoach();
+}
+
+const approvedArt=/*APPROVED_ART*/{};
+let jackknifeInstance=0;
+function mountJackknife(host,id=jackknifeId){
+  host.classList.toggle('curl-stage',exercises[id].standing);
+  const {motion,phase:samplePhase,markup}=approvedArt[id];
+  const suffix='-jackknife-'+(++jackknifeInstance);
+  host.innerHTML=markup.replace(/id="([^"]+)"/g,(_,name)=>'id="'+name+suffix+'"');
+  const figure=host.querySelector('[data-athlete]');
+  return (ms,still=false)=>{
+    const [amount,phase]=samplePhase(ms);
+    figure.innerHTML=motion(still?1:amount,figureStyle==='female').replace(/url\(#([^)\s]+)\)/g,(_,name)=>'url(#'+name+suffix+')');
+    return phase;
+  };
+}
+function previewJackknife(host,id){
+  const draw=mountJackknife(host,id);
+  const mounted=host.firstElementChild;
+  const start=performance.now();
+  let updated=0;
+  function frame(now){
+    if(!mounted.isConnected)return;
+    if(now-updated>=65){
+      draw((now-start)%exercises[id].repMs);
+      updated=now;
+    }
+    if(!reduced.matches)requestAnimationFrame(frame);
+  }
+  if(reduced.matches)draw(2000,true);
+  else{draw(0);requestAnimationFrame(frame);}
+}
+const jackknifeDialog=document.createElement('dialog');
+jackknifeDialog.id='jackknife-detail';
+jackknifeDialog.setAttribute('aria-labelledby','jackknife-title');
+jackknifeDialog.innerHTML=`
+  <header><h2 id="jackknife-title">Weighted Jackknife</h2><button id="jackknife-close" type="button">Close</button></header>
+  <div id="jackknife-large"></div>
+  <div id="jackknife-actions">
+    <p id="guided-timing"></p>
+    <label id="jackknife-rep-choice" for="jackknife-reps">Reps per set <input id="jackknife-reps" type="number" min="1" max="99" step="1" value="10" required inputmode="numeric"></label>
+    <div class="row"><button class="primary" id="jackknife-try" type="button">Try Now</button><button id="jackknife-schedule" type="button">Schedule</button></div>
+    <div id="jackknife-day" class="row" hidden><label for="jackknife-day-select">Training day</label><select id="jackknife-day-select"></select><button type="button" id="jackknife-save">Add to Plan</button></div>
+    <div id="jackknife-message" role="status"></div>
+  </div>`;
+document.body.append(jackknifeDialog);
+function showJackknife(id=jackknifeId){
+  guidedPreviewId=id;
+  $('jackknife-title').textContent=exercises[id].name;
+  $('guided-timing').textContent=jackknifeSets+' sets · '+(exercises[id].repMs/1000)+' seconds per rep';
+  $('jackknife-reps').value=plannedExercise(id,day).defaultReps;
+  const select=$('jackknife-day-select');
+  select.replaceChildren(...days.map((name,i)=>new Option(name,i)));
+  select.value=day;
+  $('jackknife-day').hidden=true;
+  $('jackknife-message').textContent='';
+  jackknifeDialog.showModal();
+  previewJackknife($('jackknife-large'),id);
+}
+jackknifeDialog.onclose=()=>$('jackknife-large').replaceChildren();
+$('jackknife-close').onclick=()=>jackknifeDialog.close();
+$('jackknife-schedule').onclick=()=>{
+  $('jackknife-day').hidden=!$('jackknife-day').hidden;
+  if(!$('jackknife-day').hidden)$('jackknife-day-select').focus();
+};
+$('jackknife-save').onclick=()=>{
+  const input=$('jackknife-reps');
+  if(!input.reportValidity())return;
+  const target=+$('jackknife-day-select').value;
+  jackknifePlanReps[guidedPlanKey(guidedPreviewId,target)]=input.valueAsNumber;
+  try{localStorage.setItem('fit-me-jackknife-reps',JSON.stringify(jackknifePlanReps));}catch{}
+  if(!week[target].includes(guidedPreviewId)){
+    week[target].push(guidedPreviewId);
+  }
+  save();
+  $('jackknife-message').textContent='Scheduled for '+days[target]+' · 2 sets of '+input.valueAsNumber;
+};
+$('jackknife-try').onclick=()=>{
+  const input=$('jackknife-reps');
+  if(!input.reportValidity())return;
+  jackknifeTryReps=input.valueAsNumber;
+  jackknifeDialog.close();
+  const exerciseId=guidedPreviewId;
+  $('HomeScreen').inert=true;
+  document.body.style.overflow='hidden';
+  $('warmup').hidden=false;
+  runWarmup(exerciseId);
+};
+const jackknifeMusic="<div id=\"audio-bar\"><button id=\"pick-track\">Select Your Music</button>\n    <div id=\"audio-controls\" hidden><span id=\"equalizer\"><i></i><i></i><i></i><i></i><i></i></span><button id=\"play-track\">Pause music</button><input id=\"volume\" type=\"range\" min=\"0\" max=\"1\" step=\".01\" value=\".4\" aria-label=\"Music volume\"></div></div>";
+function playScheduledJackknife(host,exercise){
+  host.classList.add('guided-workout-stage');
+  const figure=document.createElement('div');
+  figure.className='guided-workout-figure';
+  host.append(figure);
+  const draw=mountJackknife(figure,exercise.id);
+  const badge=document.createElement('span');
+  badge.className='jackknife-rep-badge guided-workout-reps';
+  badge.setAttribute('aria-hidden','true');
+  host.append(badge);
+  const total=exercise.duration*1000;
+  const count=exercise.defaultReps;
+  const repMs=exercise.repMs;
+  const perSet=repMs*count;
+  function frame(){
+    if(!figure.isConnected)return;
+    const left=deadline===null?remaining:Math.max(0,deadline-Date.now());
+    const elapsed=Math.max(0,Math.min(total-1,total-left));
+    const set=Math.min(jackknifeSets-1,Math.floor(elapsed/(perSet+jackknifeRestMs)));
+    const time=elapsed-set*(perSet+jackknifeRestMs);
+    const rest=time>=perSet;
+    const rep=Math.min(count,Math.floor(time/repMs)+1);
+    const phase=draw(rest?0:time%repMs,reduced.matches&&!rest);
+    paintJackknifeRep(badge,rest?null:rep);
+    $('step').textContent='Set '+(set+1)+' of '+jackknifeSets+' · Rep '+rep+' of '+count;
+    $('session-cue').textContent=rest?'Rest · '+Math.ceil((perSet+jackknifeRestMs-time)/1000)+'s':phase;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+let category='Gym';
+for(const button of $('categories').children){
+  button.onclick=()=>{category=button.textContent;$('search').value='';renderLibrary();};
+}
+function renderLibrary(){
+  for(const button of $('categories').children)button.setAttribute('aria-pressed',button.textContent===category);
+  const cards=$('cards'),query=$('search').value.trim().toLowerCase();
+  cards.replaceChildren();
+  const entries=approvedExercises.filter(e=>e.category===category &&
+    (e.name+' '+e.subgroup+' '+e.number).toLowerCase().includes(query));
+  $('count').textContent=entries.length+' exercises';
+  for(const subgroup of [...new Set(entries.map(e=>e.subgroup))].sort()){
+    const title=document.createElement('h3');
+    title.textContent=subgroup;
+    const grid=document.createElement('div');
+    grid.className='grid';
+    cards.append(title,grid);
+    for(const entry of entries.filter(e=>e.subgroup===subgroup).sort((a,b)=>a.name.localeCompare(b.name))){
+      const card=document.createElement('button');
+      card.type='button';
+      card.className='card';
+      const stage=document.createElement('span');
+      stage.className='athletic-preview';
+      stage.setAttribute('aria-hidden','true');
+      const label=document.createElement('strong');
+      label.textContent=entry.name;
+      card.append(stage,label);
+      grid.append(card);
+      previewJackknife(stage,entry.id);
+      card.onclick=()=>showJackknife(entry.id);
+    }
+  }
+  if(!entries.length)cards.textContent=query?'No matching exercises.':'No approved '+category+' exercises yet.';
+}
+let queue = [], index = 0, resting = false, remaining = 0, deadline = null, timer = null;
+let sessionDay = 0, completed = [], recorded = false;
+function recordSession() {
+  if (recorded || !queue.length) return;
+  recorded = true;
+  lastSession = {finishedAt:Date.now(),day:sessionDay,completed:[...completed],planned:queue.map(exercise => exercise.id)};
+  try { localStorage.setItem('fit-me-last-session-v1',JSON.stringify(lastSession)); } catch {}
+  renderCoach();
+}
+function paintClock() { $('clock').textContent = Math.ceil(remaining / 1000) + 's'; }
+function beginStep() {
+  const exercise = queue[index];
+  $('session-demo').replaceChildren();
+  const music=$('jackknife-session-music');
+  if(music){stopTrack();music.remove();}
+  $('session').classList.toggle('jackknife-session',!resting&&isGuidedExercise(exercise?.id));
+  $('pause').hidden = !exercise;
+  $('pause').textContent = 'Pause';
+  if (!exercise) {
+    deadline = null;
+    recordSession();
+    $('session-name').textContent = 'Session finished';
+    $('step').textContent = completed.length + ' of ' + queue.length + ' timed exercises finished';
+    $('session-cue').textContent = '';
+    $('clock').textContent = '';
+    $('advance').textContent = 'Done';
+    return;
+  }
+  $('session-name').textContent = resting ? 'Rest' : exercise.name;
+  $('step').textContent = (index+1) + ' of ' + queue.length + (resting ? ' · Up next' : ' · ' + exercise.variation);
+  $('session-cue').textContent = resting ? exercise.name : exercise.cue + ' ' + exercise.guidance;
+  $('advance').textContent = resting ? 'Skip rest' : 'Skip exercise';
+  if (!resting && isGuidedExercise(exercise.id)) {
+    const music=document.createElement('div');
+    music.id='jackknife-session-music';
+    music.innerHTML=jackknifeMusic;
+    $('session').prepend(music);
+    bindMusic();
+    playScheduledJackknife($('session-demo'),exercise);
+  }
+
+  remaining = (resting ? 15 : exercise.duration) * 1000;
+  deadline = Date.now() + remaining;
+  paintClock();
+}
+function advance(timed = false) {
+  if (!queue[index]) { $('session').close(); return; }
+  if (resting) resting = false;
+  else {
+    if (timed) completed.push(queue[index].id);
+    index++;
+    resting = index < queue.length;
+  }
+  beginStep();
+}
+function tick() {
+  if (deadline === null) return;
+  remaining = Math.max(0,deadline-Date.now());
+  paintClock();
+  if (!remaining) advance(true);
+}
+$('start').onclick = () => {
+  queue = week[day].map(id => plannedExercise(id,day));
+  sessionDay = day;
+  completed = [];
+  recorded = false;
+  index = 0;
+  resting = false;
+  $('session').showModal();
+  beginStep();
+  timer = setInterval(tick,100);
+};
+$('pause').onclick = () => {
+  if (deadline === null) { deadline = Date.now() + remaining; $('pause').textContent = 'Pause'; }
+  else { remaining = Math.max(0,deadline-Date.now()); deadline = null; paintClock(); $('pause').textContent = 'Resume'; }
+};
+$('advance').onclick = () => advance();
+$('end').onclick = () => $('session').close();
+$('session').addEventListener('close',() => { clearInterval(timer); deadline = null; recordSession(); $('session-demo').replaceChildren(); const music=$('jackknife-session-music');if(music){stopTrack();music.remove();} });
+$('detail').addEventListener('close',() => $('demo').replaceChildren());
+$('close-detail').onclick = () => $('detail').close();
+$('starter').onclick = () => { week[day] = [jackknifeId]; save(); };
+$('browse').onclick = () => $('library').scrollIntoView();
+$('search').oninput = renderLibrary;
+function drawAthlete(rise) {
+  const female = figureStyle === 'female';
+  const hip = 144 - 34 * rise;
+  const shoulder = hip - 52;
+  const knee = 44 - 15 * rise;
+  const kneeY = 160 - 13 * rise;
+  const width = female ? 19 : 23;
+  const waist = female ? 14 : 17;
+  const top = female ? '#28745b' : '#21554b';
+  const skin = '#cf8963';
+  const shadow = '#a85c42';
+  const pair = shape => shape + '<g transform="scale(-1 1)">' + shape + '</g>';
+  const legs = pair(`
+    <path fill="${skin}" d="M6 ${hip+5} L23 ${hip-3} Q${knee+11} ${kneeY-13} ${knee+8} ${kneeY+3}
+      Q${knee+7} ${kneeY+14} 42 189 H32 Q${knee-10} ${kneeY+14} ${knee-8} ${kneeY+5} Z"/>
+    <path fill="${shadow}" d="M${knee-7} ${kneeY} q7 6 13 0 Q${knee} ${kneeY+10} 35 187 H32Z"/>
+    <path fill="#192e2d" d="M0 ${hip-10} H19 Q${knee+1} ${kneeY-18} ${knee+7} ${kneeY-8} L${knee-8} ${kneeY+2} L0 ${hip+8}Z"/>
+    <path stroke="#729283" stroke-width="2" fill="none" d="M17 ${hip-7} L${knee+3} ${kneeY-9}"/>
+    <path fill="#f7faf5" d="M31 179 H43 V190 H31Z"/>
+    <path fill="#1d302f" d="M31 186 Q36 188 42 185 L48 189 Q57 190 55 196 H30Z"/>
+    <path stroke="#769489" stroke-width="2" d="M30 196H55"/> `);
+  const arms = pair(`
+    <path fill="${skin}" d="M${width-5} 8 Q${width+5} 9 43 -12 Q47 -15 47 -20 L50 -44 H40 L36 -22 L${width-6} -5Z"/>
+    <path fill="${shadow}" d="M${width} 7 L43 -12 Q48 -16 44 -21 L39 -17 L${width-2} 0Z"/>
+    <path fill="#233833" d="M39 -38 L50 -37 L49 -32 L38 -33Z"/>
+    <rect x="63" y="-62" width="8" height="40" rx="3" fill="#47675b"/>
+    <rect x="72" y="-67" width="11" height="50" rx="3" fill="#172d28"/>
+    <rect x="84" y="-57" width="5" height="30" rx="2" fill="#47675b"/>
+    <rect x="40" y="-48" width="11" height="11" rx="4" fill="${skin}"/>
+    <path stroke="${shadow}" stroke-width="1.2" d="M43 -47v5 M46 -47v5 M49 -46v4"/> `);
+  const shirt = pair(`
+    <path fill="${top}" d="M-.5 0 L7 -7 L${width-3} -6 Q${width-2} 5 ${width+2} 9 L${waist} 32 L19 44 H-.5Z"/>
+    <path fill="#153e37" opacity=".55" d="M${width+1} 9 L${waist} 32 L19 44 H12 L10 31Z"/> `);
+  $('intro').innerHTML = `<svg class="figure" viewBox="-107 -18 214 225" aria-hidden="true">
+    <ellipse cy="196" rx="73" ry="4" fill="#c4d6c8"/>
+    ${legs}
+    <g transform="translate(0 ${shoulder})">
+      <path stroke="#253a35" stroke-width="5" stroke-linecap="round" d="M-95 -42H95"/>
+      ${arms}
+      <path fill="${shadow}" d="M-6 -16 H6 L7 -7 L13 -5 L0 8 L-13 -5 L-7 -7Z"/>
+      ${shirt}
+      <path fill="#b5f47e" d="M-4 10H5L3 13H-1V17H-4Z"/>
+      ${female ? '<circle cy="-30" r="6" fill="#242a27"/>' : ''}
+      <path fill="${skin}" d="M-10 -25 Q0 -36 10 -25 V-17 Q8 -9 0 -9 Q-8 -9 -10 -17Z"/>
+      <path fill="#242a27" d="M-10 -18 Q-15 -33 0 -33 Q14 -33 10 -18 L7 -25 Q1 -24 -5 -27 L-9 -23Z"/>
+      <path stroke="#472d27" stroke-width="1.5" stroke-linecap="round" d="M-5 -20H-3 M3 -20H5"/>
+      <path stroke="#8e4935" stroke-width="1.3" fill="none" d="M-3 -14Q0 -12 3 -14"/>
+    </g></svg>`;
+}
+function animateIntro(now) {
+  const phase = (now % 2400) / 2400;
+  const progress = phase < .42 ? phase / .42 : (1-phase) / .58;
+  drawAthlete(reduced.matches ? 0 : (1-Math.cos(progress*Math.PI))/2);
+  if (!reduced.matches) requestAnimationFrame(runIntro);
+}
+const introStart = performance.now();
+function runIntro(now) {
+  animateIntro(now - introStart);
+}
+runIntro(introStart);
+
+renderPlan();
+renderLibrary();
+
+// The lift, suspended letters and transition share a single elapsed-time clock.
+function createSplash() {
+  const screen = $('launch');
+  const liftMs = 2700, staggerMs = 90, springMs = 660;
+  const settleAt = liftMs + 5*staggerMs + springMs;
+  const fadeAt = settleAt + 800;
+  const clamp = value => Math.min(1,Math.max(0,value));
+  const tags = [...'Fit-Me'].map((letter,i) => {
+    const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+    group.innerHTML = `<path stroke="#e4eaf4" stroke-width="2" fill="none"/>
+      <g><rect x="-20" y="0" width="40" height="55" rx="8" fill="url(#coral)" stroke="#ffb18c"/>
+      <circle cy="6" r="2.7" fill="#432b35"/>
+      <text text-anchor="middle" y="42" font-family="Arial,sans-serif" font-weight="900" font-size="34" fill="#151c2e">${letter}</text></g>`;
+    group.setAttribute('transform','translate('+((i-2.5)*44)+' 0)');
+    $('logo-tags').append(group);
+    return group;
+  });
+  // Keep ankles fixed while the knees move outward at the bottom of the squat.
+  function pose(rise) {
+    const bar = 224 - 112*rise;
+    const hip = bar+108, knee = 79-39*rise, kneeY = 333-24*rise;
+    $('lift').setAttribute('transform','translate(0 '+bar+')');
+    const leg = `<path d="M24 ${hip} L${knee} ${kneeY} L54 390" stroke="#334669" stroke-width="31" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+      <path d="M20 ${hip} L${knee} ${kneeY}" stroke="#334669" stroke-width="41" stroke-linecap="round"/>
+      <path d="M${knee+11} ${kneeY+7} L64 384" stroke="#51698e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M${knee-13} ${kneeY+15} l26 5" stroke="#ff805d" stroke-width="5"/>`;
+    $('splash-legs').innerHTML = leg+'<g transform="scale(-1 1)">'+leg+'</g>';
+  }
+  function paint(elapsed) {
+    const progress = clamp(elapsed/liftMs);
+    pose((1-Math.cos(progress*Math.PI))/2);
+    $('load-line').setAttribute('width',158*progress);
+    tags.forEach((tag,i) => {
+      const t = clamp((elapsed-liftMs-i*staggerMs)/springMs);
+      const drop = 1-Math.exp(-6*t)*Math.cos(10*t)*(1-t);
+      const y = 66*drop;
+      tag.setAttribute('opacity',clamp(t*8));
+      tag.firstElementChild.setAttribute('d','M0 0V'+(y+4));
+      tag.lastElementChild.setAttribute('transform','translate(0 '+y+')');
+    });
+    screen.style.opacity = 1-clamp((elapsed-fadeAt)/450);
+  }
+  let frame, start;
+  function finish() {
+    if (screen.hidden) return;
+    cancelAnimationFrame(frame);
+    screen.hidden = true;
+    startProfileFlow();
+  }
+  function animate(now) {
+    start ??= now;
+    const elapsed = now-start;
+    if (elapsed >= fadeAt+450) return finish();
+    paint(elapsed);
+    frame = requestAnimationFrame(animate);
+  }
+  document.body.style.overflow = 'hidden';
+  $('skip-launch').onclick = finish;
+  paint(reduced.matches ? settleAt : 0);
+  if (reduced.matches) setTimeout(finish,800);
+  else frame = requestAnimationFrame(animate);
+}
+// Local profile gate. Only completed profiles bypass the wizard.
+const profileKey = 'fit-me-profile-v1';
+const ages = Array.from({length:10},(_,i) => (i ? i*10+1 : 0)+'–'+(i+1)*10);
+const roles = ('Accountant|Analyst|Architect|Artist|Athlete|Banker|Barista|Business Owner|Caregiver|Chef|Civil Servant|Coach/Trainer|Construction Worker|Consultant|Content Creator|Delivery Rider|Dentist|Designer|Doctor|Driver|Electrician|Engineer|Entrepreneur|Farmer|Firefighter|Flight Attendant|Freelancer|Graphic Designer|Homemaker|Journalist|Lawyer|Librarian|Manager|Mechanic|Military|Musician|Nurse|Office Worker|Personal Trainer|Pharmacist|Photographer|Physiotherapist|Pilot|Police Officer|Professor|Programmer|Researcher|Retiree|Sales Executive|Scientist|Shopkeeper|Social Worker|Stay-at-Home Parent|Student|Teacher|Technician|Veterinarian|Writer|Yoga Instructor|Other').split('|');
+const interests = {
+  Gym:['Strength, weights & machines','M4 24H44M6 16V32M12 11V37M36 11V37M42 16V32'],
+  Physical:['Running, bodyweight, outdoor & sports','M26 9a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M9 23L17 15L27 17L35 25L43 22M26 18L20 28L31 33L30 43M20 28L13 37H4'],
+  Yoga:['Flexibility, mindfulness & balance','M19 9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M24 17V30M9 26L17 18L24 23L31 18L39 26M24 35Q3 23 5 34Q7 42 24 39Q41 42 43 34Q45 23 24 35']
+};
+function readProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem(profileKey));
+    if (typeof p?.name === 'string' && p.name.trim() && ages.includes(p.age) &&
+        roles.includes(p.role) && Object.hasOwn(interests,p.group) &&
+        Number.isInteger(p.minutes) && p.minutes>0 && p.minutes<=355 &&
+        (goals.some(g=>g[0]===p.goal) || (Array.isArray(p.categories) && p.categories.length))) return p;
+  } catch {}
+  return null;
+}
+const goals = [
+  ['Daily Healthy Habit','Build a simple, consistent routine','M8 12H40V40H8ZM8 20H40M16 7V15M32 7V15M17 29L22 34L32 24'],
+  ['Boost Energy & Mood','Feel active and refreshed every day','M27 4L9 27H22L19 44L39 19H26Z'],
+  ['Strength & Fitness','Get stronger and build stamina',interests.Gym[1]],
+  ['Stress Relief & Flexibility','Relax my body and clear my mind',interests.Yoga[1]],
+  ['Weight & Body Balance','Stay fit, light, and healthy','M24 6V41M12 41H36M6 14H42M12 14L4 30H20ZM36 14L28 30H44Z']
+];
+function goalScreen() {
+  title('Why are you doing this exercise?');
+  const caption = document.createElement('p');
+  caption.textContent = 'Pick what matters most to you today.';
+  question.append(caption);
+  const list = choiceList(goals.map(goal=>goal[0]),'goal','options goals');
+  goals.forEach(([name,description,path],i) => {
+    list.children[i].innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><strong>${name}<small>${description}</small></strong>`;
+  });
+}
+function saveProfile() {
+  try { localStorage.setItem(profileKey,JSON.stringify(profile)); return true; }
+  catch { return false; }
+}
+function beginWarmup() {
+  enterHome();
+  $('library').scrollIntoView();
+}
+function editGoal() {
+  stage=5;
+  $('HomeScreen').inert=true;
+  $('onboard').hidden=false;
+  $('wizard').hidden=false;
+  $('returning').hidden=true;
+  document.body.style.overflow='hidden';
+  showStep();
+}
+
+const savedProfile = readProfile();
+if(savedProfile && !goals.some(([name])=>name===savedProfile.goal)) savedProfile.goal='';
+const profile = savedProfile || {name:'',age:'',role:'',group:'',minutes:30,goal:''};
+let stage = 0;
+const question = $('question');
+const forward = $('forward');
+function motion(element,from,duration=280) {
+  if (!reduced.matches) element.animate([from,{opacity:1,transform:'none'}],{duration,easing:'ease-out'});
+}
+function title(text) {
+  const heading = document.createElement('h2');
+  heading.tabIndex = -1;
+  heading.id = 'prompt-title';
+  heading.textContent = text;
+  question.append(heading);
+}
+function inputField(type,placeholder) {
+  const field = document.createElement('input');
+  field.type = type;
+  field.placeholder = placeholder;
+  field.setAttribute('aria-label',placeholder);
+  question.append(field);
+  return field;
+}
+function choiceList(options,key,style='options') {
+  const list = document.createElement('div');
+  list.className = style;
+  
+  function update() {
+    for (const button of list.children) {
+      const selected = profile[key]===button.value;
+      button.setAttribute('aria-pressed',selected);
+    }
+    forward.disabled = !profile[key].length;
+  }
+  for (const value of options) {
+    const button = document.createElement('button');
+    button.value = value;
+    button.textContent = value;
+    if (key==='group') {
+      const [caption,path] = interests[value];
+      button.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><strong>${value}<small>${caption}</small></strong>`;
+    }
+    button.onclick = () => {
+      profile[key] = value;
+      update();
+    };
+    list.append(button);
+  }
+  question.append(list);
+  update();
+  return list;
+}
+function nameScreen() {
+  title('Your name, please?');
+  const field = inputField('text','Your name');
+  field.autocomplete = 'given-name';
+  field.maxLength = 60;
+  field.value = profile.name;
+  field.oninput = () => {
+    profile.name = field.value.trim();
+    forward.disabled = !profile.name;
+  };
+  field.onkeydown = event => {
+    if (event.key==='Enter' && !event.isComposing) forward.click();
+  };
+  field.oninput();
+}
+function ageScreen() {
+  title('Your age group');
+  const list = document.createElement('div');
+  list.className = 'age-list';
+  list.setAttribute('role','radiogroup');
+  list.setAttribute('aria-labelledby','prompt-title');
+  for (const age of ages) {
+    const row = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'age-group';
+    radio.value = age;
+    radio.checked = age === profile.age;
+    row.classList.toggle('selected',radio.checked);
+    row.append(radio,age);
+    list.append(row);
+  }
+  list.onchange = event => {
+    profile.age = event.target.value;
+    for (const row of list.children) row.classList.toggle('selected',row.firstElementChild.checked);
+    forward.disabled = false;
+  };
+  question.append(list);
+  forward.disabled = !profile.age;
+}
+function roleScreen() {
+  title('Who are you?');
+  const field = inputField('search','Search professions and lifestyles');
+  const list = choiceList(roles,'role','chips');
+  const empty = document.createElement('p');
+  empty.textContent = 'No matches. Try another search or select Other.';
+  empty.hidden = true;
+  question.append(empty);
+  field.oninput = () => {
+    const query = field.value.trim().toLowerCase();
+    for (const button of list.children) button.hidden = !button.value.toLowerCase().includes(query);
+    empty.hidden = !!list.querySelector('button:not([hidden])');
+    list.scrollTop = 0;
+  };
+}
+function groupScreen() {
+  title('Which exercise group are you interested in?');
+  choiceList(Object.keys(interests),'group');
+}
+function timeScreen() {
+  title('Select your daily exercise time');
+  const drums = document.createElement('div');
+  drums.className = 'drums';
+  question.append(drums);
+  const values = [Math.floor(profile.minutes/60),profile.minutes%60];
+  function wheel(index,count,step,unit) {
+    const drum = document.createElement('div');
+    drum.className = 'drum';
+    const label = document.createElement('b');
+    label.textContent = unit;
+    drums.append(drum,label);
+    function select(i) {
+      values[index] = i*step;
+      profile.minutes = values[0]*60+values[1];
+      forward.disabled = profile.minutes===0;
+      Array.from(drum.children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+    }
+    for (let i=0;i<count;i++) {
+      const button = document.createElement('button');
+      button.textContent = String(i*step).padStart(2,'0');
+      button.setAttribute('aria-label',i*step+' '+unit);
+      button.onclick = () => { drum.scrollTop=i*48; select(i); };
+      button.onkeydown = event => {
+        if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        const target = drum.children[i+(event.key==='ArrowUp'?-1:1)];
+        if (target) { target.focus({preventScroll:true}); target.click(); }
+      };
+      drum.append(button);
+    }
+    const initial = values[index]/step;
+    drum.scrollTop = initial*48;
+    select(initial);
+    drum.onscroll = () => {
+      if (drum.isConnected) select(Math.max(0,Math.min(count-1,Math.round(drum.scrollTop/48))));
+    };
+  }
+  wheel(0,6,1,'Hr');
+  wheel(1,12,5,'Min');
+}
+const screens = [nameScreen,ageScreen,roleScreen,groupScreen,timeScreen,goalScreen];
+function showStep(direction=1) {
+  question.replaceChildren();
+  $('back').style.visibility = stage ? 'visible' : 'hidden';
+  $('step-count').textContent = (stage+1)+' / 6';
+  $('track').setAttribute('aria-valuenow',stage+1);
+  $('fill').style.width = (stage+1)/6*100+'%';
+  forward.textContent = stage===0?'Next':stage===5?"Explore Exercises":'Continue';
+  screens[stage]();
+  question.scrollTop = 0;
+  $('prompt-title').focus({preventScroll:true});
+  motion($('prompt-title'),{opacity:0,transform:'translateX('+direction*22+'px)'});
+}
+$('back').onclick = () => { if (stage>0) { stage--; showStep(-1); } };
+forward.onclick = () => {
+  if (stage<5) { stage++; showStep(); return; }
+  if (!saveProfile()) {
+    $('storage-message').hidden = false;
+    $('storage-message').textContent = 'This browser blocked saving. Your profile will last for this visit.';
+    forward.textContent = 'Continue to Fit-Me';
+    forward.onclick = beginWarmup;
+    $('back').disabled = true;
+    return;
+  }
+  beginWarmup();
+};
+function enterHome() {
+  category = profile.group;
+  renderLibrary();
+  const note = $('profile-note') || document.createElement('p');
+  note.id='profile-note';
+  note.textContent = profile.minutes+' min daily · '+(profile.goal || profile.categories.join(' · '));
+  $('coach').insertBefore(note,$('coach-last'));
+  $('onboard').hidden = true;
+  $('HomeScreen').inert = false;
+  document.body.style.overflow = '';
+  motion($('HomeScreen'),{opacity:0,transform:'translateY(14px)'},450);
+}
+function startProfileFlow() {
+  $('onboard').inert = false;
+  if (savedProfile) {
+    $('returning').querySelector('svg').getAnimations().forEach(animation=>{ animation.currentTime=0; animation.play(); });
+    motion($('returning'),{opacity:0,transform:'scale(.93)'},480);
+    setTimeout(profile.goal ? enterHome : editGoal,reduced.matches?1000:1900);
+  } else $('prompt-title').focus({preventScroll:true});
+}
+// Prepare the destination behind the splash so the home screen never flashes.
+$('onboard').hidden = false;
+if (savedProfile) {
+  $('wizard').hidden = true;
+  $('returning').hidden = false;
+  $('greeting').textContent = 'Hello '+profile.name+', welcome back!';
+} else showStep();
+const warmBody = $('warm-body');
+let warmFrame;
+function closeWarmup() {
+  cancelAnimationFrame(warmFrame);
+  stopTrack();
+  $('warmup').hidden=true;
+  warmBody.replaceChildren();
+  $('HomeScreen').inert=false;
+  document.body.style.overflow='';
+}
+function runWarmup(moveId) {
+  const {name,cue}=exercises[moveId];
+  const repsForWorkout=jackknifeTryReps,setsForWorkout=jackknifeSets;
+  const repMs=exercises[moveId].repMs,setMs=repMs*repsForWorkout,restMs=jackknifeRestMs;
+  const length=setsForWorkout*setMs+(setsForWorkout-1)*restMs;
+  let elapsed=0, last=performance.now(), paused=false, finished=false;
+  warmBody.innerHTML=`
+    <div id="audio-bar"><button id="pick-track">Select Your Music</button>
+    <div id="audio-controls" hidden><span id="equalizer"><i></i><i></i><i></i><i></i><i></i></span><button id="play-track">Pause music</button><input id="volume" type="range" min="0" max="1" step=".01" value=".4" aria-label="Music volume"></div></div>
+    <header><strong class="kicker" id="set-label"></strong><span id="progress-label"></span></header>
+    <h2>${name}</h2><p>${cue}</p>
+    <div id="live-pose" class="guided-workout-stage"><div id="rep-big" class="guided-workout-reps"></div></div>
+    <div id="rep-status"></div>
+    <div class="row"><button id="hold-work">Pause</button><button class="action" id="end-work">Finish</button></div>`;
+  $('warmup').scrollTop=0;
+  const stage=document.createElement('div');
+  stage.className='guided-workout-figure';
+  $('live-pose').prepend(stage);
+  const draw=mountJackknife(stage,moveId);
+  {
+    const stats=$('set-label').parentElement;
+    stats.classList.add('jackknife-stats');
+    $('live-pose').after(stats);
+  }
+  bindMusic();
+  function finish() {
+    if (finished) return;
+    finished=true;
+    cancelAnimationFrame(warmFrame);
+    document.removeEventListener('visibilitychange',visibility);
+    stopTrack();
+    const full=Math.min(setsForWorkout,Math.floor(elapsed/(setMs+restMs)));
+    const partial=Math.min(repsForWorkout,Math.floor((elapsed-full*(setMs+restMs))/repMs+1e-8));
+    const total=Math.min(setsForWorkout*repsForWorkout,full*repsForWorkout+partial);
+    if(total) {
+      lastSession={day:(new Date().getDay()+6)%7,finishedAt:Date.now(),planned:[moveId],completed:total===setsForWorkout*repsForWorkout?[moveId]:[],warmReps:total,warmName:name};
+      try {localStorage.setItem('fit-me-last-session-v1',JSON.stringify(lastSession));} catch {}
+      renderCoach();
+    }
+    warmBody.innerHTML='<h2>'+ 'Workout '+(total===setsForWorkout*repsForWorkout?'complete':'summary')+'</h2><p>'+name+' · '+total+' of '+(repsForWorkout*setsForWorkout)+' timed reps</p><button class="action" id="done-work">Back to Home</button>';
+    $('done-work').onclick=closeWarmup;
+  }
+  function pause() {
+    paused=!paused;
+    $('hold-work').textContent=paused?'Resume':'Pause';
+    if (paused) { cancelAnimationFrame(warmFrame); $('rep-status').textContent='Paused'; }
+    else {last=performance.now(); warmFrame=requestAnimationFrame(frame);}
+  }
+  function visibility(){if(document.hidden && !paused)pause();}
+  document.addEventListener('visibilitychange',visibility);
+  $('hold-work').onclick=pause;
+  $('end-work').onclick=finish;
+  function frame(now) {
+    if(finished||paused)return;
+    elapsed+=Math.max(0,now-last);last=now;
+    if(elapsed>=length) return finish();
+    const set=Math.floor(elapsed/(setMs+restMs));
+    const local=elapsed-set*(setMs+restMs);
+    const rest=local>=setMs;
+    const done=rest?repsForWorkout:Math.floor(local/repMs);
+    const phase=draw(rest?0:local%repMs,reduced.matches&&!rest);
+    $('set-label').textContent='Set '+(set+1)+' of '+setsForWorkout;
+    $('progress-label').textContent='Rep '+Math.min(repsForWorkout,done+1)+' of '+repsForWorkout;
+    $('rep-status').textContent=rest?'Rest · '+Math.ceil((setMs+restMs-local)/1000)+'s':phase;
+    paintJackknifeRep($('rep-big'),rest?null:done+1);
+    warmFrame=requestAnimationFrame(frame);
+  }
+  frame(last);
+}
+
+// Single-line excerpts from historical public-domain scores, rendered locally.
+const tracks = [
+  {title:'Ode to Joy',source:'Beethoven · Symphony No. 9, Schott 1826',beat:.48,
+    notes:'66 66 67 69 69 67 66 64 62 62 64 66 66:1.5 64:.5 64:2 66 66 67 69 69 67 66 64 62 62 64 66 64:1.5 62:.5 62:2'},
+  {title:'Ah, vous dirai-je, maman',source:'Mozart · K. 265, theme, 1785',beat:.54,
+    notes:'60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2 67 67 65 65 64 64 62:2 67 67 65 65 64 64 62:2 60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2'}
+];
+let audioContext,volumeNode,sourceNode;
+function stopTrack() {
+  if (sourceNode) {sourceNode.stop();sourceNode.disconnect();sourceNode=null;}
+  if ($('audio-controls')) $('audio-controls').hidden=true;
+  if ($('pick-track')) $('pick-track').textContent='Select Your Music';
+}
+function renderMelody(track) {
+  const notes=track.notes.split(' ').map(note=>note.split(':').map(Number));
+  const rate=audioContext.sampleRate;
+  const length=notes.reduce((n,[,beats=1])=>n+Math.round(rate*beats*track.beat),0);
+  const buffer=audioContext.createBuffer(1,length,rate);
+  const samples=buffer.getChannelData(0);
+  let offset=0;
+  for(const [pitch,beats=1] of notes) {
+    const frequency=440*2**((pitch-69)/12);
+    const size=Math.round(rate*beats*track.beat);
+    for(let i=0;i<size;i++) {
+      const t=i/rate;
+      const envelope=Math.min(1,t*80,(size-i)/rate*15)*Math.exp(-2*t);
+      samples[offset+i]=.4*Math.sin(2*Math.PI*frequency*t)*envelope;
+    }
+    offset+=size;
+  }
+  return buffer;
+}
+function bindMusic() {
+  const menu=$('music-menu');
+  function showPlaying(playing) {
+    $('equalizer').classList.toggle('playing',playing);
+    $('play-track').textContent=playing?'Pause music':'Play music';
+  }
+  function choose(track) {
+    stopTrack();
+    audioContext ??= new AudioContext();
+    audioContext.resume();
+    if (!volumeNode) {
+      volumeNode=audioContext.createGain();
+      volumeNode.connect(audioContext.destination);
+    }
+    volumeNode.gain.value=Number($('volume').value);
+    sourceNode=audioContext.createBufferSource();
+    sourceNode.buffer=renderMelody(track);
+    sourceNode.loop=true;
+    sourceNode.connect(volumeNode);
+    sourceNode.start();
+    $('pick-track').textContent=track.title;
+    $('audio-controls').hidden=false;
+    showPlaying(true);
+    menu.close();
+  }
+  function results() {
+    $('tracks').replaceChildren();
+    for(const track of tracks) {
+      if(!(track.title+' '+track.source).toLowerCase().includes($('find-track').value.trim().toLowerCase())) continue;
+      const button=document.createElement('button');
+      button.innerHTML=track.title+'<small>'+track.source+'</small>';
+      button.onclick=()=>choose(track);
+      $('tracks').append(button);
+    }
+    if (!$('tracks').children.length) $('tracks').textContent='No matching tracks';
+  }
+  $('pick-track').onclick=()=>{$('find-track').value='';results();menu.showModal();};
+  $('find-track').oninput=results;
+  $('dismiss-music').onclick=()=>menu.close();
+  $('silence').onclick=()=>{stopTrack();menu.close();};
+  $('volume').oninput=()=>{volumeNode.gain.value=Number($('volume').value);};
+  $('play-track').onclick=async()=>{
+    if(audioContext.state==='running') await audioContext.suspend();
+    else await audioContext.resume();
+    if(sourceNode) showPlaying(audioContext.state==='running');
+  };
+}
+
+$('warm-entry').onclick=()=>{$('library').scrollIntoView();};
+createSplash();
+</script>
+</html>
+

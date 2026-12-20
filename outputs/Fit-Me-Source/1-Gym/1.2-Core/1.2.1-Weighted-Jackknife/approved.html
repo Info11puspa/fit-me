@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit-Me · Weighted Jackknife</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f3;color:#1d2024;font:16px system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:22px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+h1{font-size:clamp(1.2rem,4vw,2rem);margin:0;letter-spacing:-.045em}
+.brand{font-weight:800;white-space:nowrap}.brand b{color:#925d00}
+figure{margin:0;background:white;border:1px solid #cdd0d5;border-radius:22px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border-top:1px solid #e3e4e7}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 13px;border:1px solid #b4b9c0;border-radius:9px;background:white;color:inherit;cursor:pointer}
+#play{min-width:86px;background:#212327;color:#fff}
+#figure-choice{display:flex;align-items:center;gap:7px}
+#figure-choice select{font:inherit;min-height:44px;padding:6px;border:1px solid #b4b9c0;border-radius:9px;background:#fff;color:inherit}
+#seek{flex:1;min-width:100px;accent-color:#9c6600}
+#phase{min-width:85px;font:600 .9rem system-ui}
+figcaption{padding:0 14px 14px;color:#535963;font-size:.92rem}
+:focus-visible{outline:3px solid #a96800;outline-offset:3px}
+</style>
+<main>
+<header><h1>Weighted Jackknife</h1><div class="brand">Fit<b>-Me</b></div></header>
+<figure>
+<svg id="stage" viewBox="0 0 1000 595" role="img" aria-label="Side view of an athlete holding a dumbbell with both hands, lifting the torso and straight legs into a V.">
+<defs>
+  <linearGradient id="skin" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="#fffefa"/><stop offset=".54" stop-color="#f0efea"/><stop offset="1" stop-color="#d0cec6"/></linearGradient>
+  <linearGradient id="shorts" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b3b3b1"/><stop offset="1" stop-color="#92928f"/></linearGradient>
+</defs>
+<ellipse cx="507" cy="491" rx="349" ry="11" fill="#1f2026" opacity=".05"/>
+<path d="M154 482H856" fill="none" stroke="#cbd0d5" stroke-width="2.6" stroke-linecap="round"/>
+<g id="athlete" stroke="#222221" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+<div class="controls">
+  <label id="figure-choice">Figure <select id="figure-style"><option value="male">Male</option><option value="female">Female</option></select></label>
+  <button id="play" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+  <input id="seek" type="range" min="0" max="4300" step="1" value="0" aria-label="Animation position">
+  <span id="phase">Extend</span>
+</div>
+<figcaption>Side view · 4.3-second loop</figcaption>
+</figure>
+</main>
+<script>
+const athlete=document.getElementById('athlete');
+const seek=document.getElementById('seek');
+const play=document.getElementById('play');
+const phaseLabel=document.getElementById('phase');
+const figureChoice=document.getElementById('figure-style');
+const duration=4300;
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(f){
+  const female=figureChoice.value==='female';
+  const upperWidth=female?21:24;
+  const thighWidth=female?32:34;
+  // Fixed segment lengths prevent shrinking arms or legs during rotation.
+  const hip=[506,452+15*f];
+  const torsoAngle=-178+64*f;
+  const shoulder=point(hip,158,torsoAngle);
+  const neck=point(shoulder,27,torsoAngle);
+  const head=point(neck,32,torsoAngle-9*f);
+  const thighAngle=-4-56*f;
+  const upperArmAngle=-168+131*f;
+  const armLength=104,forearmLength=96;
+  const arm=(off)=>{
+    const a=sum(shoulder,off);
+    const e=point(a,armLength,upperArmAngle);
+    return [a,e,point(e,forearmLength,upperArmAngle+7-3*f)];
+  };
+  const leg=(off)=>{
+    const h=sum(hip,off);
+    const k=point(h,134,thighAngle);
+    return [h,k,point(k,127,thighAngle+4+5*f)];
+  };
+  const [lh,lk,la]=leg([-4,-8]),[rh,rk,ra]=leg([4,5]);
+  const [ls,le,lw]=arm([0,-7]),[rs,re,rw]=arm([3,5]);
+  const weight=mid(lw,rw,.5);
+  const shortsHem=mid(rh,rk,.55);
+  function limb(start,joint,end,width,narrow,fill){
+    function offset(point,from,to,radius){
+      const dx=to[0]-from[0],dy=to[1]-from[1],m=Math.hypot(dx,dy)||1;
+      return coordinates([point[0]-dy*radius/m,point[1]+dx*radius/m]);
+    }
+    const edge=(point,r)=>offset(point,start,end,r);
+    const isLeg=width>=24;
+    const left1=edge(mid(start,joint,.36),width*(isLeg?1.14:1.17));
+    const left2=edge(mid(joint,end,isLeg?.26:.35),width*(isLeg?1.04:.59));
+    const right1=edge(mid(start,joint,.42),-width);
+    const right2=edge(mid(joint,end,isLeg?.34:.53),-width*(isLeg?.79:.57));
+    const d='M'+edge(start,width*.64)+' Q'+left1+' '+edge(joint,width*.51)+
+      (isLeg?' C'+left2+' '+edge(mid(joint,end,.64),width*.43)+' '+edge(end,narrow):' Q'+left2+' '+edge(end,narrow))+
+      ' Q'+coordinates(mid(joint,end,1.05))+' '+edge(end,-narrow)+
+      (isLeg?' C'+edge(mid(joint,end,.71),-width*.37)+' '+right2+' '+edge(joint,-width*.54):' Q'+right2+' '+edge(joint,-width*.54))+
+      ' Q'+right1+' '+edge(start,-width*.64)+
+      ' Q'+coordinates(mid(start,joint,-.08))+' '+edge(start,width*.64)+'Z';
+    const muscle='M'+edge(mid(start,joint,.17),width*.37)+
+      ' Q'+edge(mid(start,joint,.48),width*.59)+' '+edge(mid(start,joint,.86),width*.12)+
+      ' Q'+edge(mid(start,joint,.5),width*.29)+' '+edge(mid(start,joint,.17),width*.37)+'Z';
+    const lower='M'+edge(mid(joint,end,.1),width*.1)+
+      ' Q'+edge(mid(joint,end,isLeg?.30:.38),width*(isLeg?.72:.54))+' '+edge(mid(joint,end,isLeg?.65:.78),narrow*.61)+
+      ' Q'+edge(mid(joint,end,.39),width*.27)+' '+edge(mid(joint,end,.1),width*.1)+'Z';
+    const crease='M'+edge(mid(joint,end,.03),-width*.23)+
+      ' Q'+edge(mid(start,joint,.95),0)+' '+edge(mid(start,joint,.9),width*.19);
+    return '<path d="'+d+'" fill="'+fill+'"/>'+
+      '<path d="'+muscle+' '+lower+'" fill="#77746c" opacity=".19" stroke="none"/>'+
+      '<path d="'+crease+'" fill="none" stroke="#716d63" stroke-width="1.65" opacity=".76"/>';
+  }
+  function shoe(at,knee,dark){
+    // Toe points up from the ankle and rotates with the shin through the lift.
+    const shinAngle=Math.atan2(at[1]-knee[1],at[0]-knee[0])*180/Math.PI;
+    const toeAngle=shinAngle-84;
+    return '<g transform="translate('+coordinates(at)+') rotate('+toeAngle+')">'+
+      '<path d="M-10 -10Q1 -13 10 -10L15 -4Q32 -1 43 6L43 13Q18 18 -11 11Z" fill="'+(dark?'#777774':'#9c9c99')+'"/>'+
+      '<path d="M-11 8Q15 15 43 9L43 14Q15 21 -11 14Z" fill="#f0b91b"/>'+
+      '<path d="M12 -3l9 2m-9 3l14 3" stroke-width="2.3" fill="none"/></g>';
+  }
+  const dx=hip[0]-shoulder[0],dy=hip[1]-shoulder[1],length=Math.hypot(dx,dy);
+  const normal=[dy/length,-dx/length];
+  const edge=(t,r)=>{
+    // Flex through the waist without moving the shoulder or hip endpoints.
+    const flex=4*t*(1-t)*f;
+    return coordinates(sum(mid(shoulder,hip,t),normal.map(n=>n*(r-19*flex))));
+  };
+  const torso='<path d="M'+edge(0,female?24:27)+' Q'+edge(.24,female?38:45)+' '+edge(.49,25)+' Q'+edge(.73,18)+' '+edge(.90,21)+
+    ' Q'+edge(1.09,21)+' '+edge(1.09,0)+' Q'+edge(1.09,-19)+' '+edge(.93,-23)+' Q'+edge(.68,-23)+' '+edge(.45,-32)+' Q'+edge(.15,female?-35:-41)+' '+edge(0,-23)+
+    ' Q'+edge(-.11,0)+' '+edge(0,24)+'Z" fill="url(#skin)"/>'+
+    '<path d="M'+edge(.10,18)+' Q'+edge(.26,37)+' '+edge(.42,19)+' Q'+edge(.35,6)+' '+edge(.20,9)+' Q'+edge(.14,12)+' '+edge(.10,18)+'Z" fill="#cbc7be" opacity=".59" stroke="none"/>'+
+    '<path d="M'+edge(.35,-20)+' Q'+edge(.59,-15)+' '+edge(.86,3)+' Q'+edge(.72,-15)+' '+edge(.54,-23)+'Z" fill="#918b80" opacity=".23" stroke="none"/>'+
+    '<path d="M'+edge(.25,24)+' Q'+edge(.35,23)+' '+edge(.42,13)+
+    ' M'+edge(.46,17)+' Q'+edge(.63,10+5*f)+' '+edge(.87,13)+
+    ' M'+edge(.54,12)+' Q'+edge(.55,5)+' '+edge(.51,0)+
+    ' M'+edge(.64,12)+' Q'+edge(.66,4)+' '+edge(.62,-1)+
+    ' M'+edge(.74,12)+' Q'+edge(.76,5)+' '+edge(.73,0)+
+    ' M'+edge(.80,12)+' q2 -1 3 1" fill="none" stroke="#615d54" stroke-width="1.8" opacity=".82"/>'+
+    (female?'<path d="M'+edge(.06,25)+' C'+edge(.15,33)+' '+edge(.29,45)+' '+edge(.38,39)+' Q'+edge(.45,35)+' '+edge(.48,21)+
+    ' Q'+edge(.45,-5)+' '+edge(.43,-31)+' Q'+edge(.32,-35)+' '+edge(.20,-32)+' Q'+edge(.14,-16)+' '+edge(.04,-22)+
+    ' L'+edge(.13,-10)+' Q'+edge(.21,2)+' '+edge(.11,13)+'Z" fill="#93938d" stroke-width="2.8"/>'+
+    '<path d="M'+edge(.37,35)+' Q'+edge(.43,27)+' '+edge(.41,16)+' M'+edge(.45,25)+' Q'+edge(.45,0)+' '+edge(.40,-28)+'" fill="none" stroke="#ebe9df" stroke-width="2"/>':'');
+  const thigh=mid(rh,rk,.56), legDx=rk[0]-rh[0], legDy=rk[1]-rh[1];
+  const legLength=Math.hypot(legDx,legDy);
+  const legNormal=[-legDy/legLength,legDx/legLength];
+  const legEdge=(t,r)=>coordinates(sum(mid(rh,thigh,t),legNormal.map(n=>n*r)));
+  // One shared waist-to-thigh outline keeps the hip rounded when the body folds.
+  const shorts='<path d="M'+edge(.87,21)+
+    ' Q'+edge(.91,31)+' '+legEdge(.32,-26)+
+    ' Q'+legEdge(.76,-28)+' '+legEdge(1,-20)+
+    ' Q'+legEdge(1.12,0)+' '+legEdge(.98,23)+
+    ' C'+legEdge(.61,31)+' '+legEdge(-.15,38)+' '+edge(1.03,-25)+
+    ' Q'+edge(.94,-30)+' '+edge(.87,-24)+
+    ' Q'+edge(.89,-2)+' '+edge(.87,21)+'Z" fill="url(#shorts)"/>'+
+    '<path d="M'+edge(.91,20)+' Q'+edge(.94,0)+' '+edge(.92,-22)+
+    ' M'+legEdge(.94,-18)+' Q'+legEdge(1.01,1)+' '+legEdge(.90,22)+
+    ' M'+legEdge(.24,15)+' Q'+legEdge(.47,18)+' '+legEdge(.72,12)+'" fill="none" stroke="#555550" opacity=".58" stroke-width="1.8"/>';
+  const headAngle=-83+54*f;
+  const face='<g transform="translate('+coordinates(head)+') rotate('+headAngle+')">'+
+    (female?'<path d="M-22 -23C-47 -32 -52 -15 -54 5C-56 19 -63 23 -68 27C-53 28 -43 18 -42 7C-42 -6 -33 -13 -23 -13Z" fill="#777771"/><path d="M-31 -22l-2 10" stroke="#e3ad27" stroke-width="3"/>':'')+
+    '<path d="M-25 0Q-31 -25 -8 -33Q14 -39 24 -20L24 -9L32 -1L25 4L25 12Q24 21 12 26L-6 24Q-19 19 -22 7Z" fill="url(#skin)"/>'+
+    '<path d="M-24 9Q-37 -14 -22 -29Q-1 -47 20 -26L24 -19Q9 -22 4 -16Q-2 -3 -11 -3L-11 9Q-18 12 -24 9Z" fill="#a3a3a0"/>'+
+    '<path d="M-14 16Q3 19 21 13Q13 24 5 23L-6 22Z" fill="#d2cfc6" stroke="none"/>'+
+    '<path d="M-11 8q-8 -9 -12 -2q-1 6 7 8M11 -13q4 -2 10 0M15 -8l5 1M18 11l7 -1M4 16q3 2 7 1" fill="none" stroke-width="2"/></g>';
+  const dumbbell='<g transform="translate('+coordinates(weight)+') rotate('+(-6+20*f)+')">'+
+    '<rect x="-27" y="-5" width="54" height="10" rx="3" fill="#d1d1cd"/>'+
+    '<path d="M-36 -18L-24 -20L-20 -14V14L-26 20L-36 18L-39 12V-12Z M34 -18L24 -20L20 -14V14L26 20L34 18L39 12V-12Z" fill="#727271"/>'+
+    '<path d="M-32 -13v25m63 -25v25" stroke="#a9a9a5" stroke-width="2.4"/></g>';
+  return limb(lh,lk,la,thighWidth-3,6.5,'#dededb')+shoe(la,lk,true)+
+    limb(ls,le,lw,upperWidth-3,8,'#dededb')+
+    limb(rh,rk,ra,thighWidth,7.5,'url(#skin)')+shoe(ra,rk,false)+
+    region(shoulder,neck,19,15,'url(#skin)')+torso+shorts+face+
+    limb(rs,re,rw,upperWidth,9,'url(#skin)')+dumbbell+
+    '<ellipse cx="'+(rw[0]+1)+'" cy="'+(rw[1]+3)+'" rx="12" ry="9" fill="url(#skin)" stroke-width="3.2"/>'+
+    '<path d="M'+coordinates(sum(rw,[-4,5]))+'l8 0m-7 4l6 0" fill="none" stroke-width="1.5"/>';
+}
+const smooth=x=>x*x*x*(x*(x*6-15)+10);
+function draw(ms){
+  let amount,phase;
+  if(ms<420){amount=0;phase='Extend';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Extend';}
+  athlete.innerHTML=athleteFrame(amount);
+  seek.value=ms;
+  phaseLabel.textContent=phase;
+}
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let offset=0,last=0,request=0;
+function tick(now){
+  if(!running)return;
+  if(last)offset=(offset+Math.min(100,now-last))%duration;
+  last=now;
+  draw(offset);
+  request=requestAnimationFrame(tick);
+}
+function setPlaying(value){
+  cancelAnimationFrame(request);
+  running=value;last=0;play.textContent=value?'Pause':'Play';
+  if(value)request=requestAnimationFrame(tick);
+}
+play.onclick=()=>setPlaying(!running);
+document.getElementById('replay').onclick=()=>{offset=0;draw(0);setPlaying(true);};
+seek.oninput=()=>{setPlaying(false);offset=+seek.value;draw(offset);};
+figureChoice.onchange=()=>draw(offset);
+draw(0);setPlaying(running);
+</script>

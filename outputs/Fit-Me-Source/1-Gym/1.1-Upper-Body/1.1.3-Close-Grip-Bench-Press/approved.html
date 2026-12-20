@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit-Me · Close-Grip Bench Press</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f3;color:#1d2024;font:16px system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:22px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+h1{font-size:clamp(1.2rem,4vw,2rem);margin:0;letter-spacing:-.045em}
+.brand{font-weight:800;white-space:nowrap}.brand b{color:#925d00}
+figure{margin:0;background:white;border:1px solid #cdd0d5;border-radius:22px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border-top:1px solid #e3e4e7}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 13px;border:1px solid #b4b9c0;border-radius:9px;background:white;color:inherit;cursor:pointer}
+#play{min-width:86px;background:#212327;color:#fff}
+#figure-choice{display:flex;align-items:center;gap:7px}
+#figure-choice select{font:inherit;min-height:44px;padding:6px;border:1px solid #b4b9c0;border-radius:9px;background:#fff;color:inherit}
+#seek{flex:1;min-width:100px;accent-color:#9c6600}
+#phase{min-width:85px;font:600 .9rem system-ui}
+figcaption{padding:0 14px 14px;color:#535963;font-size:.92rem}
+:focus-visible{outline:3px solid #a96800;outline-offset:3px}
+</style>
+<main>
+<header><h1>Close-Grip Bench Press</h1><div class="brand">Fit<b>-Me</b></div></header>
+<figure>
+<svg id="stage" viewBox="0 0 1000 595" role="img" aria-label="An athlete lowers a close-grip barbell toward the chest and presses it back up while lying on a bench.">
+<defs>
+  <filter id="arm-outline" x="-25%" y="-18%" width="150%" height="136%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="edge"/>
+    <feFlood flood-color="#222221" result="ink"/>
+    <feComposite in="ink" in2="edge" operator="in" result="outline"/>
+    <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="skin" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="#fffefa"/><stop offset=".54" stop-color="#f0efea"/><stop offset="1" stop-color="#d0cec6"/></linearGradient>
+  <linearGradient id="shorts" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b3b3b1"/><stop offset="1" stop-color="#92928f"/></linearGradient>
+</defs>
+<ellipse cx="500" cy="512" rx="154" ry="7" fill="#1f2026" opacity=".05"/>
+<path d="M327 512H673" fill="none" stroke="#cbd0d5" stroke-width="2.6" stroke-linecap="round"/>
+<g id="athlete" stroke="#222221" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+<div class="controls">
+  <label id="figure-choice">Figure <select id="figure-style"><option value="male">Male</option><option value="female">Female</option></select></label>
+  <button id="play" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+  <input id="seek" type="range" min="0" max="4300" step="1" value="0" aria-label="Animation position">
+  <span id="phase">Lockout</span>
+</div>
+<figcaption>Front view · Incline close grip · 4.3-second demo loop<br>Keep feet flat and upper back supported. Lower toward the chest with wrists over elbows.</figcaption>
+</figure>
+</main>
+<script>
+const athlete=document.getElementById('athlete');
+const seek=document.getElementById('seek');
+const play=document.getElementById('play');
+const phaseLabel=document.getElementById('phase');
+const figureChoice=document.getElementById('figure-style');
+const duration=4300;
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount){
+  const female=figureChoice.value==='female';
+  const cx=500;
+  const shoulder=female?49:57;
+  const waist=female?34:41;
+  const hip=female?45:43;
+  const ink=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const skin='url(#skin)';
+  const p=(x,y)=>(cx+x)+' '+y;
+  const pair=shape=>shape+'<g transform="translate(1000 0) scale(-1 1)">'+shape+'</g>';
+  const bench='<g stroke-width="3.5">'+
+    ink('M449 502Q445 495 455 491H545Q555 495 551 502L540 511H460Z','#9da194')+
+    ink('M481 407H519L514 493H486Z','#858b80')+
+    ink('M439 380L455 212L466 214L462 390ZM561 380L545 212L534 214L538 390Z','#a4a99c',3)+
+    ink('M449 169Q449 157 462 157H538Q551 157 551 169L567 385H433Z','#777f71')+
+    ink('M451 181Q451 170 463 170H537Q549 170 550 181L562 376H438Z','#a7aa98')+
+    ink('M424 384Q423 377 431 374H569Q577 377 576 384L570 408Q568 414 558 414H442Q432 414 430 408Z','#777f71')+
+    ink('M431 377Q460 391 500 390Q540 391 569 377','none',2.4)+'</g>';
+  const leg=ink('M'+p(-hip,355)+
+    ' C'+p(-59,358)+' '+p(-74,379)+' '+p(-76,405)+
+    ' C'+p(-77,419)+' '+p(-72,433)+' '+p(-68,447)+
+    ' C'+p(-65,460)+' '+p(-64,473)+' '+p(-63,484)+
+    ' Q'+p(-58,490)+' '+p(-52,485)+
+    ' C'+p(-52,469)+' '+p(-50,449)+' '+p(-48,436)+
+    ' C'+p(-45,424)+' '+p(-44,414)+' '+p(-47,405)+
+    ' Q'+p(-32,389)+' '+p(-18,380)+'Z',skin)+
+    ink('M'+p(-70,406)+' Q'+p(-61,402)+' '+p(-53,407)+
+    ' M'+p(-64,438)+' Q'+p(-59,452)+' '+p(-57,468),'none',1.7)+
+    ink('M'+p(-66,439)+' Q'+p(-61,452)+' '+p(-58,470)+
+    ' Q'+p(-59,453)+' '+p(-60,445)+'Z','#d0cdc5',0)+
+    ink('M'+p(-66,480)+' Q'+p(-58,476)+' '+p(-50,483)+
+    ' L'+p(-46,497)+' Q'+p(-43,505)+' '+p(-54,507)+
+    ' L'+p(-88,507)+' Q'+p(-95,505)+' '+p(-93,499)+
+    ' Q'+p(-89,493)+' '+p(-76,490)+'Z','#8e9088')+
+    ink('M'+p(-93,501)+' Q'+p(-72,505)+' '+p(-47,500)+
+    ' L'+p(-46,505)+' Q'+p(-51,510)+' '+p(-92,508)+'Z','#eab82f',2.4)+
+    ink('M'+p(-74,490)+'l13 2m-17 2l15 2','none',1.6);
+  const torso=ink('M'+p(-15,184)+' Q'+p(-15,203)+' '+p(-27,208)+
+    ' Q'+p(-shoulder,208)+' '+p(-shoulder,229)+
+    ' C'+p(-shoulder-4,248)+' '+p(-waist-7,281)+' '+p(-waist,309)+
+    ' Q'+p(-waist,335)+' '+p(-hip,354)+
+    ' Q'+p(0,379)+' '+p(hip,354)+
+    ' Q'+p(waist,335)+' '+p(waist,309)+
+    ' C'+p(waist+7,281)+' '+p(shoulder+4,248)+' '+p(shoulder,229)+
+    ' Q'+p(shoulder,208)+' '+p(27,208)+
+    ' Q'+p(15,203)+' '+p(15,184)+'Z',skin)+
+    ink('M'+p(-40,238)+' Q'+p(-24,251)+' '+p(-5,244)+
+    ' M'+p(5,244)+' Q'+p(24,251)+' '+p(40,238)+
+    ' M'+p(-16,271)+'q16 5 32 0m-32 15q16 5 32 0m-32 15q16 5 32 0','none',1.8)+
+    (female?ink('M'+p(-37,210)+' Q'+p(-26,230)+' '+p(0,231)+
+    ' Q'+p(26,230)+' '+p(37,210)+' L'+p(48,218)+' Q'+p(44,234)+' '+p(43,248)+
+    ' Q'+p(50,264)+' '+p(34,270)+' Q'+p(0,280)+' '+p(-34,270)+
+    ' Q'+p(-50,264)+' '+p(-43,248)+' Q'+p(-44,234)+' '+p(-48,218)+'Z','#989a93',3):'');
+  const shorts=ink('M'+p(-waist,326)+' Q'+p(0,341)+' '+p(waist,326)+
+    ' C'+p(47,347)+' '+p(63,357)+' '+p(68,377)+
+    ' Q'+p(72,389)+' '+p(70,397)+' Q'+p(59,402)+' '+p(45,401)+
+    ' Q'+p(25,396)+' '+p(0,383)+' Q'+p(-25,396)+' '+p(-45,401)+
+    ' Q'+p(-59,402)+' '+p(-70,397)+' Q'+p(-72,389)+' '+p(-68,377)+
+    ' C'+p(-63,357)+' '+p(-47,347)+' '+p(-waist,326)+'Z','url(#shorts)')+
+    ink('M'+p(-38,339)+' Q'+p(0,351)+' '+p(38,339)+
+    ' M'+p(-64,383)+' Q'+p(-51,389)+' '+p(-40,389)+
+    ' M'+p(40,389)+' Q'+p(51,389)+' '+p(64,383),'none',2);
+  const head='<g transform="translate('+cx+' 167)">'+
+    (female?ink('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    ink('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    ink('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    ink('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const barY=109+121*amount;
+  const wristX=female?45:51;
+  const elbowX=wristX+2+7*amount;
+  // From the front, foreshortening changes the visible upper-arm length.
+  // Keep the forearm under the hand throughout the descent and press.
+  const elbowY=barY+59+4*amount;
+  const joint=[cx-elbowX,elbowY];
+  const start=[cx-shoulder,225],end=[cx-wristX,barY+7];
+  const armShade='M'+coordinates(mid(start,joint,.19))+' Q'+
+    coordinates(sum(mid(start,joint,.55),[-9,0]))+' '+coordinates(mid(start,joint,.88));
+  const leftArm='<g filter="url(#arm-outline)" stroke="none">'+
+    '<ellipse cx="'+start[0]+'" cy="'+start[1]+'" rx="'+(female?13.5:16)+'" ry="13" fill="url(#skin)"/>'+
+    region(start,joint,female?18:22,12,skin)+
+    '<circle cx="'+joint[0]+'" cy="'+joint[1]+'" r="12" fill="#ebe9e2"/>'+
+    region(joint,end,female?14:16,9,skin)+'</g>'+
+    '<path d="'+armShade+'" fill="none" stroke="#bab6aa" stroke-width="1.55"/>';
+  const barStem='<path d="M351 '+barY+'H649" stroke="#252824" stroke-width="10"/>'+
+    '<path d="M351 '+(barY-1)+'H649" stroke="#c2c6ba" stroke-width="5"/>';
+  const plate='<g transform="translate(339 '+barY+')">'+
+    '<rect x="4" y="-5" width="18" height="10" rx="3" fill="#a6ab9e" stroke-width="2.3"/>'+
+    '<ellipse cx="9" rx="11.5" ry="42" fill="#60645c" stroke-width="2.6"/>'+
+    '<path d="M-3 -42h12q-11 9 -11 42q0 33 11 42H-3Z" fill="#75796f" stroke-width="1.4"/>'+
+    '<ellipse cx="-3" rx="12.5" ry="42" fill="#91958a" stroke-width="2.6"/>'+
+    '<ellipse cx="-3" rx="9" ry="35" fill="none" stroke="#bec2b6" stroke-width="1.4"/>'+
+    '<ellipse cx="-3" rx="5.8" ry="9" fill="#454a41" stroke-width="1.8"/>'+
+    '<rect x="-23" y="-4.4" width="19" height="8.8" rx="3.4" fill="#b8bcb1" stroke-width="2"/>'+
+    '<path d="M15 -6h5v12h-5Z" fill="#525750" stroke-width="1.5"/></g>';
+  const bar=barStem+pair(plate);
+  const palm='<g transform="translate('+(cx-wristX)+' '+barY+')">'+
+    ink('M-10 -8Q-15 -2 -12 6Q-10 11 -3 13Q5 13 11 8Q15 4 14 -3Q13 -10 6 -11Z',skin,2.6)+'</g>';
+  const fingers='<g transform="translate('+(cx-wristX)+' '+barY+')">'+
+    ink('M-13 -3Q-13 -9 -9 -9Q-7 -9 -6 -6Q-7 -12 -3 -12Q0 -12 1 -8Q2 -12 5 -11Q8 -11 9 -7Q12 -10 14 -6L14 1Q13 5 10 5Q7 7 5 4Q2 7 -1 5Q-4 7 -6 4Q-10 6 -12 2Z',skin,2.3)+
+    ink('M-6 -5l1 6m6 -7l1 6m6 -5v5','none',1.2)+
+    ink('M-11 5Q-7 0 -3 1L3 2Q7 3 5 6Q3 8 0 6L-3 5Q-6 9 -10 9Z',skin,1.45)+'</g>';
+  return bench+pair(leg)+torso+shorts+head+pair(leftArm)+pair(palm)+bar+pair(fingers);
+}
+
+const smooth=x=>x*x*x*(x*(x*6-15)+10);
+function draw(ms){
+  let amount,phase;
+  if(ms<420){amount=0;phase='Lockout';}
+  else if(ms<2220){amount=smooth((ms-420)/1800);phase='Lower';}
+  else if(ms<2720){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2720)/1400);phase='Press';}
+  else{amount=0;phase='Lockout';}
+  athlete.innerHTML=athleteFrame(amount);
+  seek.value=ms;
+  phaseLabel.textContent=phase;
+}
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let offset=0,last=0,request=0;
+function tick(now){
+  if(!running)return;
+  if(last)offset=(offset+Math.min(100,now-last))%duration;
+  last=now;
+  draw(offset);
+  request=requestAnimationFrame(tick);
+}
+function setPlaying(value){
+  cancelAnimationFrame(request);
+  running=value;last=0;play.textContent=value?'Pause':'Play';
+  if(value)request=requestAnimationFrame(tick);
+}
+play.onclick=()=>setPlaying(!running);
+document.getElementById('replay').onclick=()=>{offset=0;draw(0);setPlaying(true);};
+seek.oninput=()=>{setPlaying(false);offset=+seek.value;draw(offset);};
+figureChoice.onchange=()=>draw(offset);
+draw(0);setPlaying(running);
+</script>
+

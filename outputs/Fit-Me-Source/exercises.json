@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1470,
+    "number": "1.1.1",
+    "name": "Barbell Bicep Curl",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.1-Barbell-Bicep-Curl",
+    "cue": "Keep the upper arms by your sides. Follow the lift, hold and lower cues.",
+    "viewBox": "290 65 420 460",
+    "standing": true,
+    "sha256": "803a7005d7d2b4da1c544db70490717315c9afa431e46c1b1f0fbc0bf3df7422"
+  },
+  {
+    "id": 1475,
+    "number": "1.1.2",
+    "name": "Cable Bicep Curl",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.2-Cable-Bicep-Curl",
+    "cue": "Keep the upper arms by your sides. Follow the lift, hold and lower cues.",
+    "viewBox": "300 68 530 465",
+    "standing": true,
+    "sha256": "d8e5379427d1e7e8dc8695bfe1a416fd24ebbcb7ac43f18af0e00acc5d2697fa"
+  },
+  {
+    "id": 1483,
+    "number": "1.1.3",
+    "name": "Close-Grip Bench Press",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.3-Close-Grip-Bench-Press",
+    "cue": "Keep feet planted and upper back supported. Lower toward your chest, then press.",
+    "viewBox": "271 48 458 477",
+    "standing": true,
+    "sha256": "0fc977828e8905e0490b9a38a7ce51ef76fba8f066fb6e08a606832c4b99e759"
+  },
+  {
+    "id": 1484,
+    "number": "1.1.4",
+    "name": "Alternating Dumbbell Curl",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.4-Alternating-Dumbbell-Curl",
+    "cue": "Keep your upper arms by your sides. Lower one dumbbell before curling the other.",
+    "viewBox": "300 65 400 460",
+    "standing": true,
+    "sha256": "d3a653c6ca920fedba6510e10145e49c2bea4e747e391c1ec5f664eaed6198d7"
+  },
+  {
+    "id": 1485,
+    "number": "1.1.5",
+    "name": "Dumbbell Hammer Curl",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.5-Dumbbell-Hammer-Curl",
+    "cue": "Keep palms facing inward, wrists straight and elbows by your sides. Lower both dumbbells with control.",
+    "viewBox": "300 65 400 460",
+    "standing": true,
+    "sha256": "720872d39826fb2e56c61370bb91ec5f53712438b2b4c9505746840cc6058bd9"
+  },
+  {
+    "id": 1486,
+    "number": "1.1.6",
+    "name": "Reverse Barbell Curl",
+    "category": "Gym",
+    "subgroup": "Arms — Biceps & Triceps",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.6-Reverse-Barbell-Curl",
+    "cue": "Use a closed overhand grip. Keep wrists steady and elbows by your sides as you lift and lower.",
+    "viewBox": "275 65 450 460",
+    "standing": true,
+    "sha256": "bc01ab420d6f455c3f7b7789201986e2007d632168a42262d4ba016282a8db51"
+  },
+  {
+    "id": 1487,
+    "number": "1.1.7",
+    "name": "Dumbbell Lateral Raise",
+    "category": "Gym",
+    "subgroup": "Shoulders",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.7-Dumbbell-Lateral-Raise",
+    "cue": "Keep your elbows softly bent. Raise the dumbbells to shoulder height, then lower with control.",
+    "viewBox": "255 65 490 460",
+    "standing": true,
+    "sha256": "d41a6514aad1fd6b8d998741c7b6650600bdee667bf2cf2ae1cdcda5210b6522"
+  },
+  {
+    "id": 1488,
+    "number": "1.1.8",
+    "name": "Standing Dumbbell Shoulder Press",
+    "category": "Gym",
+    "subgroup": "Shoulders",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.8-Standing-Dumbbell-Shoulder-Press",
+    "cue": "Brace your torso and keep your wrists over your elbows. Press overhead, then lower with control.",
+    "viewBox": "270 0 460 525",
+    "standing": true,
+    "sha256": "748dc8e9ebb40c6deaf4a727f43050d423c7080b289b6f935c458a46caacc64a"
+  },
+  {
+    "id": 1489,
+    "number": "1.1.9",
+    "name": "Dumbbell Shrug",
+    "category": "Gym",
+    "subgroup": "Shoulders",
+    "folder": "1-Gym/1.1-Upper-Body/1.1.9-Dumbbell-Shrug",
+    "cue": "Keep your arms straight. Raise your shoulders toward your ears, then lower with control.",
+    "viewBox": "300 65 400 460",
+    "standing": true,
+    "sha256": "92c94bf9559bd669b50df61d8d39963d29f51027c402d8e43352096755579a17"
+  },
+  {
+    "id": 1500,
+    "number": "1.2.1",
+    "name": "Weighted Jackknife",
+    "category": "Gym",
+    "subgroup": "Core & Abs",
+    "folder": "1-Gym/1.2-Core/1.2.1-Weighted-Jackknife",
+    "cue": "Follow the lift, hold and lower cues.",
+    "viewBox": "87 154 765 352",
+    "standing": false,
+    "sha256": "e15e392c782dd2190f96b82b343ebfe8085e67904c69e3c23787bf47235e27a4"
+  }
+]

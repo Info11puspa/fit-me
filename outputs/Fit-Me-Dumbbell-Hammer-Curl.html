@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit-Me · Dumbbell Hammer Curl</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f3;color:#1d2024;font:16px system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:22px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+h1{font-size:clamp(1.2rem,4vw,2rem);margin:0;letter-spacing:-.045em}
+.brand{font-weight:800;white-space:nowrap}.brand b{color:#925d00}
+figure{margin:0;background:white;border:1px solid #cdd0d5;border-radius:22px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border-top:1px solid #e3e4e7}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 13px;border:1px solid #b4b9c0;border-radius:9px;background:white;color:inherit;cursor:pointer}
+#play{min-width:86px;background:#212327;color:#fff}
+#figure-choice{display:flex;align-items:center;gap:7px}
+#figure-choice select{font:inherit;min-height:44px;padding:6px;border:1px solid #b4b9c0;border-radius:9px;background:#fff;color:inherit}
+#seek{flex:1;min-width:100px;accent-color:#9c6600}
+#phase{min-width:144px;font:600 .9rem system-ui}
+figcaption{padding:0 14px 14px;color:#535963;font-size:.92rem}
+:focus-visible{outline:3px solid #a96800;outline-offset:3px}
+</style>
+<main>
+<header><h1>Dumbbell Hammer Curl</h1><div class="brand">Fit<b>-Me</b></div></header>
+<figure>
+<svg id="stage" viewBox="0 0 1000 595" role="img" aria-label="Front view of an athlete curling both dumbbells with palms facing inward.">
+<defs>
+  <filter id="curl-arm-outline" x="-28%" y="-18%" width="156%" height="136%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="edge"/>
+    <feFlood flood-color="#222221" result="ink"/>
+    <feComposite in="ink" in2="edge" operator="in" result="outline"/>
+    <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="skin" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="#fffefa"/><stop offset=".54" stop-color="#f0efea"/><stop offset="1" stop-color="#d0cec6"/></linearGradient>
+  <linearGradient id="shorts" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b3b3b1"/><stop offset="1" stop-color="#92928f"/></linearGradient>
+</defs>
+<ellipse cx="502" cy="511" rx="123" ry="10" fill="#1f2026" opacity=".05"/>
+<path d="M361 511H637" fill="none" stroke="#cbd0d5" stroke-width="2.6" stroke-linecap="round"/>
+<g id="athlete" stroke="#222221" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+<div class="controls">
+  <label id="figure-choice">Figure <select id="figure-style"><option value="male">Male</option><option value="female">Female</option></select></label>
+  <button id="play" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+  <input id="seek" type="range" min="0" max="4300" step="1" value="0" aria-label="Animation position">
+  <span id="phase">Start</span>
+</div>
+<figcaption>Front view · Palms face inward throughout · 4.3 seconds per rep</figcaption>
+</figure>
+</main>
+<script>
+const athlete=document.getElementById('athlete');
+const seek=document.getElementById('seek');
+const play=document.getElementById('play');
+const phaseLabel=document.getElementById('phase');
+const figureChoice=document.getElementById('figure-style');
+const duration=4300;
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount){
+  const female=figureChoice.value==='female';
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const lift=amount;
+    const turn=(8+132*lift)*Math.PI/180;
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*8;
+    const drift=side*(11-Math.sin(turn)*4);
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=(female?17:21)+3*lift;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.65,8)+' '+edge(distance,5.5)+
+      ' L'+edge(distance+4,5.5)+' L'+edge(distance+4,-5.5)+' L'+edge(distance,-5.5)+' C'+edge(distance*.65,-8)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.19,5)+' Q'+edge(distance*.45,7)+' '+edge(distance*.74,3),'none',1.55)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1),wrist,axis};
+  });
+
+  const weights=arms.map(({wrist:[x,y],axis},i)=>{
+    const side=i===0?-1:1;
+    const lift=amount;
+    // Project the neutral handle axis from depth toward vertical as the elbow bends.
+    const turn=radians(8+132*lift);
+    const across=side*(9+10*Math.abs(Math.cos(turn)));
+    const rise=28*Math.sin(turn);
+    const angle=Math.atan2(-rise,across)*180/Math.PI;
+    const perspective=Math.hypot(across,rise)/30;
+    const handTurn=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const centerX=x+8*axis[0],centerY=y+8*axis[1];
+    return '<g transform="translate('+centerX+' '+centerY+') rotate('+angle+')">'+
+      '<g transform="scale('+perspective+' 1)">'+
+      stroke('M-23 -3H23V3H-23Z','#9ea39a',1.8)+
+      stroke('M-30 -12Q-24 -15 -18 -10L-16 -6V9Q-21 15 -28 13L-33 8V-7Z M16 -8Q22 -15 29 -13L34 -8V8Q29 15 22 13L16 8Z','#535750',2.35)+
+      stroke('M-28 -10Q-23 -8 -23 0T-28 11 M28 -10Q23 -8 23 0T28 11','none',1.2)+'</g>'+
+      '<g transform="rotate('+(handTurn-angle)+') scale('+(-side)+' 1)">'+
+      stroke('M-5 -12Q-5 -8 -8 -6Q-11 -3 -10 2L-8 7Q-6 10 -3 8Q-1 11 2 9Q5 10 7 7Q10 7 10 3L9 -2Q8 -6 5 -8L5 -12','url(#skin)',1.65)+
+      stroke('M-6 0Q-7 4 -3 8 M-1 0Q-2 5 2 9 M4 0Q3 4 7 7','none',1.1)+
+      stroke('M-8 -5Q-4 -7 -1 -4L2 -1Q3 1 1 2Q0 3 -2 1L-5 -1Q-6 1 -8 1','url(#skin)',1.25)+
+      '</g></g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+weights;
+}
+
+const smooth=x=>x*x*x*(x*(x*6-15)+10);
+function draw(ms){
+  let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+  athlete.innerHTML=athleteFrame(amount);
+  seek.value=ms;
+  phaseLabel.textContent=phase;
+}
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let offset=0,last=0,request=0;
+function tick(now){
+  if(!running)return;
+  if(last)offset=(offset+Math.min(100,now-last))%duration;
+  last=now;
+  draw(offset);
+  request=requestAnimationFrame(tick);
+}
+function setPlaying(value){
+  cancelAnimationFrame(request);
+  running=value;last=0;play.textContent=value?'Pause':'Play';
+  if(value)request=requestAnimationFrame(tick);
+}
+play.onclick=()=>setPlaying(!running);
+document.getElementById('replay').onclick=()=>{offset=0;draw(0);setPlaying(true);};
+seek.oninput=()=>{setPlaying(false);offset=+seek.value;draw(offset);};
+figureChoice.onchange=()=>draw(offset);
+draw(0);setPlaying(running);
+</script>
+

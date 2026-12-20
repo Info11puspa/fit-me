@@ -1,0 +1,2564 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101917">
+<title>Fit-Me · Final</title>
+<style>
+:root{color-scheme:dark;--bg:#101917;--panel:#182622;--line:#35473e;--mint:#baf57b;--muted:#b8c8bc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5faf5;font:16px system-ui,sans-serif}
+main{width:min(100%,760px);margin:auto;padding:24px 16px 44px}
+header,.row,.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header span,small,.muted{color:var(--muted)}
+h1{font-size:2rem;margin:0;letter-spacing:-.06em} h2{margin:0 0 10px} h3{margin:0}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#23352c;padding:10px 12px;min-height:44px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.primary,[aria-pressed=true]{background:var(--mint);color:#132016;border-color:var(--mint);font-weight:700}
+.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;background:radial-gradient(ellipse at 78% 55%,#30533b,var(--panel) 65%)}
+#intro .figure{max-height:270px}
+.hero h2{font-size:clamp(1.25rem,4.5vw,2.2rem);letter-spacing:-.05em;overflow-wrap:anywhere}
+#coach p{margin:8px 0}
+#coach-action{margin-top:8px}
+.figure{display:block;width:100%;max-height:220px;background:#edf4e9;border-radius:12px}
+#figure-choice{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.days button{padding:7px 2px;font-size:.85rem}.days small{display:block;color:inherit}
+ul{padding:0;list-style:none;margin:10px 0}li{border-top:1px solid var(--line);padding:8px 0}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
+input{width:100%;min-width:0}select{max-width:38vw}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;height:100%;background:#1e3027}
+.card>*{pointer-events:none}
+.card .figure{height:96px}.card small{margin-top:auto}
+dialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:inherit;padding:18px}
+dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-variant-numeric:tabular-nums;font-size:2rem}
+#pages{margin-top:10px}
+
+#categories{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+#categories button{padding:10px 3px}
+#cards h3{margin:18px 0 10px;font-size:1rem;color:var(--mint)}
+.card{padding:8px;gap:7px;overflow-wrap:anywhere}
+.card .figure{height:auto;aspect-ratio:1.24}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(128px,45%),1fr))}
+.grid .card{max-width:230px}
+#variant{max-width:100%;width:100%;margin:8px 0}
+#library{scroll-margin-top:10px}
+.gym-tile{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:10/9;background:#f6f6f6;border-radius:10px}.gym-tile img{position:absolute;width:600%;height:500%;max-width:none;display:block}#gym-motion{width:min(94vw,450px)}#gym-motion .gym-tile{margin-top:12px}.athletic-preview{display:block;width:100%;aspect-ratio:10/9;border-radius:10px;overflow:hidden;background:#fafbfe}.athletic-preview .figure{width:100%;height:100%;aspect-ratio:auto}.blender-count{position:absolute;inset:0;display:grid;place-items:center;opacity:.25;color:#152a69;font-size:6rem;font-weight:900;pointer-events:none}#physical-stage canvas{height:auto;max-height:330px;object-fit:contain}.motion-origin{color:var(--muted);font-size:.8rem;margin:8px 0 0}#cards details summary{padding:10px 0;cursor:pointer}
+.jackknife-svg{display:block;width:100%;height:100%;background:#fff;object-fit:contain;border-radius:inherit}
+#jackknife-detail{width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#15211d}
+#jackknife-detail[open]{display:flex;flex-direction:column;gap:12px}
+#jackknife-title{margin:0;font-size:clamp(1.25rem,5vw,1.8rem)}
+#jackknife-large{min-height:210px;flex:1;border-radius:16px;background:white;overflow:hidden}
+#jackknife-actions{width:min(100%,650px);margin:auto;color:#e2ebe5}
+#jackknife-actions p{margin:0 0 10px;color:#c6d4cc}
+#jackknife-actions .row>button{flex:1;min-height:50px}
+#jackknife-day{margin-top:10px}
+#jackknife-day[hidden]{display:none}
+#jackknife-message:not(:empty){padding-top:8px}
+#live-pose:has(.jackknife-svg){min-height:240px}
+#jackknife-rep-choice{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+#jackknife-reps{width:78px;flex:none}
+.guided-workout-stage{container-type:size}
+.guided-workout-stage > .guided-workout-reps{position:absolute;inset:0 0 auto;height:24%;display:grid;place-items:center;color:var(--rep-color,#22549b);font:900 min(23cqh,43cqw)/1 system-ui;letter-spacing:-.06em;opacity:.30;pointer-events:none}
+.guided-workout-reps:empty{display:none}
+#step,#progress-label{font-variant-numeric:tabular-nums}
+.jackknife-stats{margin:0;border:1px solid #40536c;border-radius:12px;padding:9px 12px}
+#session.jackknife-session[open]{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:16px}
+#session.jackknife-session #session-demo{position:relative;flex:1;display:flex;min-height:200px;background:#fff;border-radius:16px;overflow:hidden}
+#session.jackknife-session #step{order:1;border:1px solid #40536c;border-radius:10px;padding:8px 10px;margin:0}
+#session.jackknife-session #session-cue,#session.jackknife-session #clock,#session.jackknife-session > .row:last-child{order:2}
+</style>
+<style>
+#launch{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#202d43,#0b1120 72%);overflow:hidden}
+#launch svg{width:min(100vw,480px,73dvh);height:auto;display:block}
+#launch button{position:absolute;right:18px;top:max(18px,env(safe-area-inset-top));background:transparent;border:0;color:#c2ccdc;font-size:14px}
+#launch[hidden]{display:none}
+</style>
+<section id="launch" aria-label="Fit-Me is loading">
+  <svg viewBox="0 0 390 510" role="img" aria-label="A female athlete stands from a squat with a barbell. Fit-Me tags hang from the bar.">
+    <defs>
+      <linearGradient id="metal" x2="0" y2="1">
+        <stop stop-color="#f2f7ff"/><stop offset=".45" stop-color="#adbed3"/><stop offset="1" stop-color="#566b85"/>
+      </linearGradient>
+      <linearGradient id="coral" x2=".8" y2="1">
+        <stop stop-color="#ff9560"/><stop offset="1" stop-color="#ff574c"/>
+      </linearGradient>
+      <g id="plates">
+        <rect x="124" y="-24" width="10" height="48" rx="4" fill="#7488a1"/>
+        <rect x="135" y="-37" width="17" height="74" rx="5" fill="url(#coral)"/>
+        <rect x="139" y="-32" width="3" height="64" rx="1.5" fill="#ffbd8e"/>
+        <rect x="153" y="-30" width="12" height="60" rx="4" fill="#344963" stroke="#698099"/>
+        <rect x="166" y="-10" width="6" height="20" rx="2" fill="#b8c9dd"/>
+      </g>
+      <g id="grip">
+        <path d="M29 7Q44 6 55 33L68 4" stroke="#bc6147" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M31 4Q44 6 55 29L68 0" stroke="#f3a377" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M59 5L74 10L71 19L56 14Z" fill="#263751"/>
+        <rect x="60" y="-9" width="18" height="16" rx="6" fill="#ffb68a"/>
+        <path d="M65 -6V0M70 -6V0M74 -5V0" stroke="#be674a" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g id="shoe">
+        <path d="M44 390H64L68 403L84 411Q89 413 88 420H42Z" fill="#f3f6fb"/>
+        <path d="M43 398L65 397L70 404L54 411L43 408Z" fill="url(#coral)"/>
+        <path d="M42 418H88" stroke="#91a3bb" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 407L68 404M65 410L73 407" stroke="#394b65" stroke-width="2"/>
+      </g>
+    </defs>
+    <g transform="translate(195 0)">
+      <circle cx="0" cy="235" r="151" fill="#263550" opacity=".34"/>
+      <ellipse cy="423" rx="126" ry="8" fill="#070d18" opacity=".65"/>
+      <g id="splash-legs"></g>
+      <use href="#shoe"/><use href="#shoe" transform="scale(-1 1)"/>
+      <g id="lift" transform="translate(0 224)">
+        <rect x="-185" y="-4" width="370" height="9" rx="4" fill="url(#metal)"/>
+        <use href="#plates"/><use href="#plates" transform="scale(-1 1)"/>
+        <path d="M-14 -43Q-38 -46 -41 -13T-54 13Q-30 16 -27 -11T-11 -25Z" fill="#241c2a"/>
+        <path d="M-11 -26L-12 -9L-32 1L-18 37H18L32 1L12 -9L11 -26Z" fill="#dc825d"/>
+        <use href="#grip"/><use href="#grip" transform="scale(-1 1)"/>
+        <path d="M-30 -1L-18 -7Q0 20 18 -7L30 -1Q29 20 38 27L25 58H-25L-38 27Q-29 20 -30 -1Z" fill="url(#coral)"/>
+        <path d="M-35 31Q0 48 35 31L25 58H-25Z" fill="#e44946"/>
+        <path d="M-25 57H25L27 80H-27Z" fill="#ee956d"/>
+        <path d="M-28 74Q0 82 28 74L37 110L0 125L-37 110Z" fill="#334669"/>
+        <path d="M-29 78Q0 88 29 78" stroke="#52698f" stroke-width="5" fill="none"/>
+        <ellipse cy="-36" rx="24" ry="29" fill="#241c2a"/>
+        <circle cx="-15" cy="-58" r="12" fill="#302331"/>
+        <path d="M-19 -43Q-22 -19 0 -12Q22 -19 19 -43L8 -51Q-3 -40 -19 -43Z" fill="#ffb58a"/>
+        <path d="M-14 -35Q-10 -38 -6 -35M6 -35Q10 -38 14 -35" fill="none" stroke="#593528" stroke-width="2.2" stroke-linecap="round"/>
+        <g fill="#3e2830"><circle cx="-10" cy="-31" r="1.7"/><circle cx="10" cy="-31" r="1.7"/></g>
+        <path d="M-5 -22Q0 -18 5 -22" stroke="#ae4d43" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g id="logo-tags"></g>
+      </g>
+    </g>
+    <rect x="116" y="475" width="158" height="4" rx="2" fill="#35445e"/>
+    <rect id="load-line" x="116" y="475" width="0" height="4" rx="2" fill="#ff805d"/>
+  </svg>
+  <span style="position:absolute;top:30px;left:22px;color:#ffab85;font-weight:650">Fit-Me · Final</span>
+  <button id="skip-launch">Skip</button>
+</section>
+<style>
+#onboard{position:fixed;inset:0;z-index:15;background:radial-gradient(ellipse at 70% 0,#202d43,#0b1120 67%);color:#f4f7fe;font-family:system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}
+#wizard{max-width:500px;margin:auto;height:100%;min-height:410px;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));gap:16px}
+#onboard button,#onboard input{color:inherit;background:#19263c;border:1px solid #35455e;border-radius:16px;transition:background .18s,transform .18s,border-color .18s}
+#onboard button:active{transform:scale(.97)}
+#onboard :focus-visible{outline:2px solid #ff936a;outline-offset:2px}
+#onboard input{padding:16px;font-size:1.05rem}
+#onboard input::placeholder{color:#9eacc0}
+#onboard .accent{color:#ff9067}
+#onboard #forward{width:100%;font-weight:750;color:#151c2e;background:linear-gradient(115deg,#ff9966,#ff6154);border:0;min-height:55px}
+#onboard #back{padding:0;background:transparent;border:0;color:#d2def0}
+#wizard header{flex-wrap:nowrap}
+#track{height:5px;border-radius:8px;background:#34455e;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#ff9761,#ff574c);transition:width .35s ease;border-radius:inherit}
+#question{min-height:0;flex:1;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:5px}
+#question h2,#returning h2{font-size:clamp(1.6rem,6vw,2.25rem);line-height:1.13;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+#question p,#storage-message{margin:0;color:#bed0e6;line-height:1.45}
+#question h2:focus{outline:none}
+.age-list{display:grid;gap:9px;padding:4px;flex:none}
+.age-list label{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:12px 16px;background:#19263c;border:1px solid #35455e;border-radius:16px;cursor:pointer;touch-action:pan-y;transition:background .15s,border-color .15s}
+#onboard .age-list input{position:absolute;inset:0;opacity:0;height:100%;width:100%;margin:0;padding:0;border:0;cursor:pointer;touch-action:pan-y}
+.age-list label::after{content:'';width:20px;height:20px;border-radius:50%;border:2px solid #8799b2;pointer-events:none}
+.age-list label.selected{background:#392a32;border-color:#ff895e;color:#ffab85;font-weight:700}
+.age-list label.selected::after{content:'✓';background:#ff895e;border-color:#ff895e;color:#101829;text-align:center;line-height:20px}
+.age-list label:focus-within{outline:2px solid #ff936a;outline-offset:2px}
+.options{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding:5px 5px 12px;scrollbar-width:thin;flex-shrink:0}
+.options button{display:flex;align-items:center;text-align:left;gap:12px;padding:14px 16px;min-height:54px;flex:none}
+.options button::after{content:'';margin-left:auto;border:1.5px solid #8799b2;border-radius:50%;height:18px;width:18px;flex:none}
+#onboard button[aria-pressed=true]{border-color:#ff895e;color:#ffab85;background:#392a32;transform:scale(1.012)}
+.options button[aria-pressed=true]::after{content:'✓';font-size:14px;text-align:center;line-height:18px;background:#ff895e;color:#101829;border-color:#ff895e}
+#onboard small{display:block;font-size:.89rem;line-height:1.4;color:#c0ccdf;margin-top:5px;font-weight:400}
+.options svg{width:45px;flex:none;color:#ff926a}
+#question .chips{display:flex;flex-wrap:wrap;gap:8px;overflow:auto;padding:5px;min-height:100px}
+.chips button{font-size:.94rem;border-radius:24px!important}
+.drums{display:flex;justify-content:center;align-items:center;gap:12px;margin:auto 0;min-height:240px;position:relative}
+.drums::before{content:'';position:absolute;inset:calc(50% - 24px) 0;background:#382933;border-block:1px solid #ff875d;border-radius:12px;pointer-events:none}
+.drums b{z-index:1;color:#ff996e}
+.drum{width:26%;height:240px;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;padding:96px 0;mask-image:linear-gradient(transparent,#000 33%,#000 67%,transparent)}
+#onboard .drum button{width:100%;display:block;scroll-snap-align:center;height:48px;background:transparent;border:none;color:#a9bad2;font-size:1.35rem;padding:0;font-variant-numeric:tabular-nums}
+#onboard .drum button[aria-pressed=true]{color:#ffac87;font-size:1.75rem}
+#returning{height:100%;display:grid;place-content:center;text-align:center;gap:18px;padding:30px;max-width:520px;margin:auto}
+#returning[hidden],#wizard[hidden]{display:none}
+#returning svg{margin:auto;width:105px;color:#ff805d;stroke-dasharray:200;animation:pulseLine 1.2s ease-out}
+@keyframes pulseLine{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#onboard *{animation:none!important;transition:none!important}}
+</style>
+<section id="onboard" hidden inert>
+  <div id="wizard">
+    <header><button id="back">Back</button><strong>Fit<span class="accent">-Me</span></strong><span id="step-count"></span></header>
+    <div id="track" role="progressbar" aria-label="Profile progress" aria-valuemin="0" aria-valuemax="6"><div id="fill"></div></div>
+    <div id="question"></div>
+    <div id="storage-message" hidden role="status"></div>
+    <button id="forward">Next</button>
+  </div>
+  <div id="returning" hidden role="status">
+    <svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 32H26L39 9L54 52L66 23L75 32H95"/></svg>
+    <h2 id="greeting"></h2>
+  </div>
+</section>
+<style>
+#warmup,#music-menu{background:radial-gradient(ellipse at 60% 0,#202d43,#0b1120 75%);color:#f4f7fe}
+#warmup{position:fixed;inset:0;z-index:16;overflow:auto;overscroll-behavior:contain}
+#warmup article{max-width:510px;min-height:100%;margin:auto;padding:22px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+#warmup button,#music-menu button,#music-menu input,#warmup input{background:#19263c;border:1px solid #40536c;color:#eef5ff;min-width:0}
+#warmup button[aria-pressed=true],#warmup .action{background:linear-gradient(110deg,#ff9966,#ff6154);color:#101829;font-weight:750;border-color:transparent}
+#warmup .action{min-height:54px;width:100%;margin-top:auto}
+#warmup h2{font-size:1.8rem;letter-spacing:-.04em;margin:0}
+#warmup p,#music-menu p{color:#bdcce1;margin:0;line-height:1.45}
+#warmup .kicker{color:#ff996e;font-weight:700}
+#warmup .row{flex-wrap:nowrap}
+#warmup .row>*{flex:1}
+#warmup header button{background:transparent;border:0}
+#warmup fieldset{border:0;margin:0;padding:0;min-width:0}
+#warmup legend{margin-bottom:10px;font-weight:650}
+#warmup .choice{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#warmup .choice input{grid-column:1/-1}
+#warmup .choice select{background:#19263c;color:white}
+#poses{background:#16243a;border:1px solid #36475f;border-radius:24px;display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:10px 0 16px;gap:4px;font-size:.92rem}
+#poses svg,#live-pose svg{display:block;width:100%;height:auto}
+#live-pose{display:grid;position:relative;place-items:center;min-height:220px;flex:1}
+#live-pose svg{max-height:44dvh}
+#rep-status{text-align:center;font-size:1.35rem;font-weight:750}
+#audio-bar{display:grid;gap:8px}
+#audio-controls{display:flex;align-items:center;gap:10px}
+#audio-controls[hidden]{display:none}
+#audio-controls input{flex:1;accent-color:#ff865e;padding:0}
+#equalizer{display:flex;align-items:center;gap:3px;height:28px}
+#equalizer i{background:#ff8861;width:3px;height:20px;border-radius:3px;animation:meters .65s infinite alternate ease-in-out;animation-play-state:paused}
+#equalizer.playing i{animation-play-state:running}
+#equalizer i:nth-child(2n){animation-delay:-.43s}
+#equalizer i:nth-child(3n){animation-delay:-.27s}
+@keyframes meters{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#music-menu{border-color:#415878}
+#music-menu input,#tracks button{width:100%;margin-top:12px}
+#music-menu small{color:#b4c5dd}
+#question .goals button{padding:12px;gap:10px}
+#question .goals svg{width:34px}
+#question .goals small{font-size:.84rem}
+#warm-entry{width:100%;margin-top:16px;background:linear-gradient(110deg,#ff9966,#ff6154);color:#101829;font-weight:750;min-height:54px}
+#warmup article:has(#begin-work){gap:10px;padding-block:12px}
+#warmup #poses svg{height:clamp(100px,18dvh,190px)}
+#warmup #poses{padding:4px 0 8px}
+#warmup #reps{grid-template-columns:repeat(4,1fr) 1.75fr}
+#warmup #reps input{grid-column:auto;padding:6px}
+#warmup #reps button{padding-inline:4px}
+#warmup #reps input::placeholder{color:#c0ccdf}
+#warmup article:has(#live-pose){height:100%;gap:10px;padding-block:14px}
+#warmup #live-pose{min-height:140px;overflow:hidden}
+#warmup #live-pose > .guided-workout-figure,.guided-workout-stage > .guided-workout-figure{position:absolute;inset:28% 0 0}
+#warmup #live-pose .jackknife-svg,.guided-workout-figure .jackknife-svg{height:100%;max-height:none}
+#warmup #poses,#warmup #live-pose,.card .figure,#demo .figure,#session-demo .figure{background:white;color:#242426}
+#warmup #live-pose{border-radius:24px}
+#warmup #pose-a,#warmup #pose-b{overflow:hidden}
+#warmup #pose-a{border-right:1px solid #dedede}
+#warmup #end-work{margin:0}
+</style>
+<section id="warmup" hidden aria-label="Today's Warmup">
+  <article id="warm-body"></article>
+</section>
+<dialog id="music-menu" aria-labelledby="music-title">
+  <header><h2 id="music-title">Select Your Music</h2><button id="dismiss-music">Close</button></header>
+  <p>Offline music · Public-domain melodies</p>
+  <input type="search" id="find-track" placeholder="Search tracks" aria-label="Search tracks">
+  <div id="tracks"></div>
+  <button id="silence">No music</button>
+</dialog>
+
+<main id="HomeScreen" inert>
+  <header><h1>Fit-Me</h1><label id="figure-choice">Figure <select id="figure-style"><option value="female">Female</option><option value="male">Male</option></select></label></header>
+  <button id="warm-entry">Today's Warmup</button>
+  <section class="hero">
+    <div><h2>Make your excecise habit easy, consistant and schduled</h2><button class="primary" id="browse">Browse exercises</button></div>
+    <div id="intro" role="img" aria-label="Front view of a figure rising from an overhead barbell squat"></div>
+  </section>
+  <section class="panel" id="coach" aria-labelledby="coach-title">
+    <h2 id="coach-title">Fit-Me Coach</h2>
+    <p id="coach-last"></p>
+    <p id="coach-next" class="muted"></p>
+    <button id="coach-action"></button>
+  </section>
+  <section class="panel" aria-labelledby="plan-title">
+    <div class="row"><h2 id="plan-title">Weekly plan</h2><button id="start" class="primary">Start session</button></div>
+    <div class="days" id="days" aria-label="Training day"></div>
+    <p id="plan-note" class="muted"></p>
+    <ul id="plan"></ul>
+    <button id="starter">Add sample workout</button>
+  </section>
+  <section class="panel" id="library" aria-labelledby="library-title">
+    <div class="row"><h2 id="library-title">Exercise library</h2><span id="count" class="muted"></span></div>
+
+    <div id="categories" aria-label="Exercise type">
+      <button>Gym</button><button>Physical</button><button>Yoga</button>
+    </div>
+    <input id="search" type="search" placeholder="Search this group" aria-label="Search this group">
+    <div id="cards"></div>
+  </section>
+</main>
+<dialog id="detail"><div class="row"><h2 id="exercise-name"></h2><button id="close-detail">Close</button></div><div id="demo"></div><p id="cue"></p><label>Movement style<select id="variant"></select></label><p id="pace" class="muted"></p><button id="add" class="primary"></button></dialog>
+<dialog id="session"><div class="row"><h2 id="session-name">Workout</h2><button id="end">Close</button></div><div id="session-demo"></div><p id="step" aria-live="polite"></p><p id="session-cue"></p><div class="row"><strong id="clock"></strong><button id="pause">Pause</button><button id="advance" class="primary">Next</button></div></dialog>
+<script>
+const exercises=Object.create(null);
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let figureStyle = 'female';
+try {
+  if (localStorage.getItem('fit-me-figure-v1') === 'male') figureStyle = 'male';
+} catch {}
+$('figure-style').value = figureStyle;
+$('figure-style').onchange = () => {
+  figureStyle = $('figure-style').value;
+  if (reduced.matches) drawAthlete(0);
+  renderLibrary();
+  try { localStorage.setItem('fit-me-figure-v1',figureStyle); } catch {}
+};
+const jackknifeId=1500;
+const approvedExercises=[{"id":1470,"number":"1.1.1","name":"Barbell Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1475,"number":"1.1.2","name":"Cable Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1483,"number":"1.1.3","name":"Close-Grip Bench Press","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep feet planted and upper back supported. Lower toward your chest, then press.","standing":true,"repMs":4300},{"id":1484,"number":"1.1.4","name":"Alternating Dumbbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep your upper arms by your sides. Lower one dumbbell before curling the other.","standing":true,"repMs":8600},{"id":1485,"number":"1.1.5","name":"Dumbbell Hammer Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep palms facing inward, wrists straight and elbows by your sides. Lower both dumbbells with control.","standing":true,"repMs":4300},{"id":1486,"number":"1.1.6","name":"Reverse Barbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Use a closed overhand grip. Keep wrists steady and elbows by your sides as you lift and lower.","standing":true,"repMs":4300},{"id":1487,"number":"1.1.7","name":"Dumbbell Lateral Raise","category":"Gym","subgroup":"Shoulders","cue":"Keep your elbows softly bent. Raise the dumbbells to shoulder height, then lower with control.","standing":true,"repMs":4300},{"id":1488,"number":"1.1.8","name":"Standing Dumbbell Shoulder Press","category":"Gym","subgroup":"Shoulders","cue":"Brace your torso and keep your wrists over your elbows. Press overhead, then lower with control.","standing":true,"repMs":4300},{"id":1489,"number":"1.1.9","name":"Dumbbell Shrug","category":"Gym","subgroup":"Shoulders","cue":"Keep your arms straight. Raise your shoulders toward your ears, then lower with control.","standing":true,"repMs":4300},{"id":1500,"number":"1.2.1","name":"Weighted Jackknife","category":"Gym","subgroup":"Core & Abs","cue":"Follow the lift, hold and lower cues.","standing":false,"repMs":4300}];
+const isGuidedExercise=id=>!!exercises[id];
+const guidedPlanKey=(id,trainingDay)=>id===jackknifeId?String(trainingDay):id+':'+trainingDay;
+let guidedPreviewId=jackknifeId;
+const jackknifeReps=10;
+let jackknifeTryReps=jackknifeReps;
+let jackknifePlanReps={};
+try{jackknifePlanReps=JSON.parse(localStorage.getItem('fit-me-jackknife-reps'))||{};}catch{}
+const validJackknifeReps=n=>Number.isInteger(n)&&n>=1&&n<=99;
+function plannedExercise(id,trainingDay){
+  const entry=exercises[id];
+  if(!isGuidedExercise(id))return entry;
+  const saved=jackknifePlanReps[guidedPlanKey(id,trainingDay)];
+  const reps=validJackknifeReps(saved)?saved:jackknifeReps;
+  return {...entry,defaultReps:reps,duration:(entry.repMs*reps*jackknifeSets+jackknifeRestMs)/1000};
+}
+function paintJackknifeRep(badge,rep){
+  const value=rep===null?'':String(rep);
+  if(badge.textContent===value)return;
+  badge.textContent=value;
+  if(rep===null)return;
+  const colors=['#214eaa','#7036a5','#ac315b','#a44917','#0c7668'];
+  badge.style.setProperty('--rep-color',colors[(rep-1)%colors.length]);
+  if(!reduced.matches)badge.animate([{scale:.92,opacity:.25},{scale:1.035,opacity:.35,offset:.58},{scale:1,opacity:.30}],{duration:340,easing:'ease-out'});
+}
+const jackknifeSets=2;
+const jackknifeRestMs=15000;
+for(const entry of approvedExercises){
+  exercises[entry.id]={...entry,variation:'Guided',
+    duration:(entry.repMs*jackknifeReps*jackknifeSets+jackknifeRestMs)/1000,
+    defaultReps:jackknifeReps,defaultSets:jackknifeSets};
+}
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let day = (new Date().getDay() + 6) % 7;
+let week = days.map(() => []);
+let storageAvailable = true;
+let lastSession = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('fit-me-week-v1'));
+  if (Array.isArray(saved) && saved.length === 7 && saved.every(Array.isArray)) {
+    week = saved.map(list => list.filter(id => Number.isInteger(id) && exercises[id]));
+  }
+} catch { storageAvailable = false; }
+try {
+  const saved = JSON.parse(localStorage.getItem('fit-me-last-session-v1'));
+  if (saved && Number.isFinite(saved.finishedAt) && Number.isInteger(saved.day) &&
+      days[saved.day] && Array.isArray(saved.completed) && Array.isArray(saved.planned)) {
+    lastSession = saved;
+  }
+} catch {}
+
+function localDateKey(date) {
+  return [date.getFullYear(),date.getMonth(),date.getDate()].join('-');
+}
+function renderCoach() {
+  const last = $('coach-last');
+  const next = $('coach-next');
+  const action = $('coach-action');
+  const now = new Date();
+  const today = (now.getDay() + 6) % 7;
+  if (lastSession) {
+    const names = lastSession.completed.map(id => exercises[id]?.name).filter(Boolean);
+    const date = new Date(lastSession.finishedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    last.textContent = 'Last session · ' + date + ' · ' + names.length + '/' + lastSession.planned.length +
+      ' timed exercises finished' + (names.length ? '. ' + names.join(', ') + '.' : '.');
+  } else {
+    last.textContent = 'Your first session will appear here once you start training.';
+  }
+  if (lastSession?.warmReps) last.textContent='Last warmup · '+lastSession.warmName+' · '+lastSession.warmReps+' timed reps';
+  const finishedToday = lastSession && !lastSession.warmReps && lastSession.day === today &&
+    lastSession.completed.length === lastSession.planned.length &&
+    localDateKey(new Date(lastSession.finishedAt)) === localDateKey(now);
+  const offsets = Array.from({length:7},(_,index) => index + (finishedToday ? 1 : 0));
+  const offset = offsets.find(value => week[(today+value)%7].length);
+  if (offset === undefined) {
+    next.textContent = 'Next · Add a sample workout to ' + days[day] + ' to try a guided session.';
+    action.textContent = 'Add sample workout';
+    action.onclick = () => $('starter').click();
+    return;
+  }
+  const suggestedDay = (today+offset)%7;
+  const plan = week[suggestedDay];
+  const exercise = exercises[plan[0]];
+  next.textContent = 'Next · ' + (offset === 0 ? 'Today' : offset === 7 ? 'Next ' + days[suggestedDay] : days[suggestedDay]) +
+    ' · ' + plan.length + (plan.length === 1 ? ' exercise. ' : ' exercises. ') +
+    'Start with ' + exercise.name + '. ' + exercise.cue;
+  action.textContent = 'View suggested workout';
+  action.onclick = () => { day = suggestedDay; renderPlan(); $('start').focus(); };
+}
+function save() {
+  try { localStorage.setItem('fit-me-week-v1',JSON.stringify(week)); }
+  catch { storageAvailable = false; }
+  renderPlan();
+}
+function renderPlan() {
+  $('days').replaceChildren(...days.map((name,i) => {
+    const button = document.createElement('button');
+    button.innerHTML = name + '<small>' + week[i].length + '</small>';
+    button.setAttribute('aria-pressed',i === day);
+    button.setAttribute('aria-label',name + ', ' + week[i].length + ' exercises');
+    button.onclick = () => { day = i; renderPlan(); };
+    return button;
+  }));
+  const list = week[day];
+  $('start').disabled = !list.length;
+  $('starter').hidden = !!list.length;
+  const seconds = Math.round(list.reduce((sum,id) => sum + plannedExercise(id,day).duration,0));
+  $('plan-note').textContent = (list.length ? days[day] + ' • ' + seconds + ' sec active time' : 'Choose a day and add exercises from the library.') + (storageAvailable ? '' : ' Browser storage unavailable. This plan lasts until you close the page.');
+  $('plan').replaceChildren(...list.map((id,index) => {
+    const item = document.createElement('li');
+    item.className = 'row';
+    const label = document.createElement('span');
+    label.textContent = exercises[id].name + ' · ' + exercises[id].variation;
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label','Remove ' + exercises[id].name);
+    remove.onclick = () => { list.splice(index,1); save(); };
+    item.append(label,remove);
+    return item;
+  }));
+  renderCoach();
+}
+
+const approvedArt={
+1470:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  // Upper arms stay fixed. The wrist follows a projected forearm arc.
+  const turn=(9+137*amount)*Math.PI/180;
+  const forearm=75;
+  const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*12;
+  const drift=Math.sin(turn)*21;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=female?17:21;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.59,12)+' '+edge(distance,9)+
+      ' Q'+edge(distance+3,0)+' '+edge(distance,-9)+' C'+edge(distance*.58,-12)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    return {art:stroke(armShape,upperFill)+stroke(shading,'#bfbcb2',0)+
+      stroke(foreShape,upperFill)+
+      stroke('M'+edge(distance*.16,4)+' Q'+edge(distance*.40,7)+' '+edge(distance*.73,3),'none',1.65),wrist};
+  });
+  const barY=wristY-2;
+  const left=cx-143+drift,right=cx+143+drift;
+  const plates=[left+15,right-15].map(x=>
+    '<g transform="translate('+x+' '+barY+')">'+
+    '<rect x="-10" y="-29" width="20" height="58" rx="5" fill="#757570"/>'+
+    '<rect x="-4" y="-30" width="8" height="60" rx="3" fill="#a1a19b"/>'+
+    '<path d="M-1 -24v48" stroke="#e1ddcf" stroke-width="1.5"/></g>').join('');
+  const bar='<path d="M'+left+' '+barY+'H'+right+'" stroke="#222221" stroke-width="10"/>'+
+    '<path d="M'+left+' '+(barY-1)+'H'+right+'" stroke="#b6b6b1" stroke-width="5"/>'+plates;
+  // Draw the palm behind the shaft, then the fingers that curl over it.
+  function gripLayer(front){
+    const flex=3*amount;
+    return arms.map(({wrist:[x,y]},i)=>'<g transform="translate('+x+' '+(y-2)+') scale('+(i===0?1:-1)+' 1)">'+
+      (front
+        ?stroke('M-12 -4Q-12 -9 -8 -9Q-6 -9 -5 -6Q-6 -11 -2 -11Q1 -11 2 -7Q2 -11 6 -10Q9 -10 9 -6Q12 -9 14 -6L14 0Q13 5 10 5Q7 6 6 3Q4 7 1 5Q-2 7 -5 4Q-9 6 -11 3Z','url(#skin)',2.25)+
+          stroke('M-5 -5l1 6m7 -7l1 6m6 -5v5','none',1.05)+
+          stroke('M-9 '+(5+flex)+'Q-7 1 -3 1L3 2Q6 3 5 5Q4 7 1 6L-3 5Q-4 8 -8 '+(8+flex)+'','url(#skin)',1.55)
+        :stroke('M-10 '+(-7-flex)+'Q-14 -2 -13 5Q-12 9 -7 '+(10+flex)+'Q1 '+(13+flex)+' 8 8Q13 5 14 -1Q14 -6 9 -7Q2 -10 -3 -8Z','url(#skin)',2.5))+'</g>').join('');
+  }
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+gripLayer(false)+bar+gripLayer(true);
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"290 65 420 460\" role=\"img\" aria-label=\"An athlete curls a barbell while keeping the upper arms still.\">\n<defs>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1475:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  // Upper arms stay fixed. The wrist follows a projected forearm arc.
+  const turn=(9+137*amount)*Math.PI/180;
+  const forearm=75;
+  const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*12;
+  const drift=Math.sin(turn)*21;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=female?17:21;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.59,12)+' '+edge(distance,9)+
+      ' Q'+edge(distance+3,0)+' '+edge(distance,-9)+' C'+edge(distance*.58,-12)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    return {art:stroke(armShape,upperFill)+stroke(shading,'#bfbcb2',0)+
+      stroke(foreShape,upperFill)+
+      stroke('M'+edge(distance*.16,4)+' Q'+edge(distance*.40,7)+' '+edge(distance*.73,3),'none',1.65),wrist};
+  });
+  const barY=wristY-2;
+
+  const handleX=cx+drift, left=handleX-85,right=handleX+85;
+  const pulley=[560,492];
+  // The selected plates rise in the rails as the handle pulls cable through the lower pulley.
+  const stackLift=32*amount;
+  let plates='';
+  for(let i=0;i<9;i++){
+    const y=387+i*10-(i<4?stackLift:0);
+    plates+='<rect x="701" y="'+y+'" width="49" height="9" rx="2" fill="'+(i<4?'#95958e':'#bbbcb8')+'" stroke-width="2"/>'+
+      '<circle cx="725" cy="'+(y+4.5)+'" r="1.6" fill="#51514e" stroke="none"/>';
+  }
+  const machine='<g stroke="#636767" stroke-width="3">'+
+    '<path d="M542 507H791l13 -8-16 -8H550Z" fill="#d8dcdb"/>'+
+    '<path d="M685 510V151l10 -10h76l13 10v359h-12V157h-75v353Z" fill="#a5a9a6"/>'+
+    '<path d="M705 172V483m43 -311V483" stroke="#939795" stroke-width="4"/>'+
+    '<path d="M725 164V'+(389-stackLift)+'" stroke="#4e5553" stroke-width="2.5"/>'+
+    '<path d="M695 478h72v9h-72Z" fill="#bfc4c0"/>'+plates+
+    '<path d="M746 '+(421.5-stackLift)+'h12" stroke="#b77714" stroke-width="3.7"/>'+
+    '<path d="M725 164h42v325H560" stroke="#5b6260" stroke-width="2.3" fill="none"/>'+
+    '<path d="M551 503h18v-13q-9 -13 -18 0Z" fill="#828786"/>'+
+    '<circle cx="560" cy="492" r="6.5" fill="#bfc4c0" stroke-width="2"/>'+
+    '</g>';
+  // Keep the visible cable straight between the handle eye and the pulley.
+  const cable=stroke('M'+pulley.join(' ')+' L'+handleX+' '+(barY+16),'none',3);
+  const bar='<path d="M'+left+' '+barY+'H'+right+'" stroke="#222221" stroke-width="9"/>'+
+    '<path d="M'+left+' '+(barY-1)+'H'+right+'" stroke="#b7b9b4" stroke-width="4"/>'+
+    '<path d="M'+(left+6)+' '+barY+'h8m'+(right-left-28)+' 0h8" stroke="#5c605a" stroke-width="6"/>'+
+    '<path d="M'+(handleX-5)+' '+(barY+3)+'l5 11 5 -11" fill="#b7b9b4" stroke-width="2.3"/>'+
+    '<ellipse cx="'+handleX+'" cy="'+(barY+14)+'" rx="4" ry="5" fill="#b7b9b4" stroke-width="2"/>';
+  // Draw the palm behind the shaft, then the fingers that curl over it.
+  function gripLayer(front){
+    const flex=3*amount;
+    return arms.map(({wrist:[x,y]},i)=>'<g transform="translate('+x+' '+(y-2)+') scale('+(i===0?1:-1)+' 1)">'+
+      (front
+        ?stroke('M-12 -4Q-12 -9 -8 -9Q-6 -9 -5 -6Q-6 -11 -2 -11Q1 -11 2 -7Q2 -11 6 -10Q9 -10 9 -6Q12 -9 14 -6L14 0Q13 5 10 5Q7 6 6 3Q4 7 1 5Q-2 7 -5 4Q-9 6 -11 3Z','url(#skin)',2.25)+
+          stroke('M-5 -5l1 6m7 -7l1 6m6 -5v5','none',1.05)+
+          stroke('M-9 '+(5+flex)+'Q-7 1 -3 1L3 2Q6 3 5 5Q4 7 1 6L-3 5Q-4 8 -8 '+(8+flex)+'','url(#skin)',1.55)
+        :stroke('M-10 '+(-7-flex)+'Q-14 -2 -13 5Q-12 9 -7 '+(10+flex)+'Q1 '+(13+flex)+' 8 8Q13 5 14 -1Q14 -6 9 -7Q2 -10 -3 -8Z','url(#skin)',2.5))+'</g>').join('');
+  }
+  return machine+legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+gripLayer(false)+cable+bar+gripLayer(true);
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"300 68 530 465\" role=\"img\" aria-label=\"An athlete curls a short straight handle attached to a low cable pulley while keeping the upper arms still.\">\n<defs>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M337 511H808\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1483:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=500;
+  const shoulder=female?49:57;
+  const waist=female?34:41;
+  const hip=female?45:43;
+  const ink=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const skin='url(#skin)';
+  const p=(x,y)=>(cx+x)+' '+y;
+  const pair=shape=>shape+'<g transform="translate(1000 0) scale(-1 1)">'+shape+'</g>';
+  const bench='<g stroke-width="3.5">'+
+    ink('M449 502Q445 495 455 491H545Q555 495 551 502L540 511H460Z','#9da194')+
+    ink('M481 407H519L514 493H486Z','#858b80')+
+    ink('M439 380L455 212L466 214L462 390ZM561 380L545 212L534 214L538 390Z','#a4a99c',3)+
+    ink('M449 169Q449 157 462 157H538Q551 157 551 169L567 385H433Z','#777f71')+
+    ink('M451 181Q451 170 463 170H537Q549 170 550 181L562 376H438Z','#a7aa98')+
+    ink('M424 384Q423 377 431 374H569Q577 377 576 384L570 408Q568 414 558 414H442Q432 414 430 408Z','#777f71')+
+    ink('M431 377Q460 391 500 390Q540 391 569 377','none',2.4)+'</g>';
+  const leg=ink('M'+p(-hip,355)+
+    ' C'+p(-59,358)+' '+p(-74,379)+' '+p(-76,405)+
+    ' C'+p(-77,419)+' '+p(-72,433)+' '+p(-68,447)+
+    ' C'+p(-65,460)+' '+p(-64,473)+' '+p(-63,484)+
+    ' Q'+p(-58,490)+' '+p(-52,485)+
+    ' C'+p(-52,469)+' '+p(-50,449)+' '+p(-48,436)+
+    ' C'+p(-45,424)+' '+p(-44,414)+' '+p(-47,405)+
+    ' Q'+p(-32,389)+' '+p(-18,380)+'Z',skin)+
+    ink('M'+p(-70,406)+' Q'+p(-61,402)+' '+p(-53,407)+
+    ' M'+p(-64,438)+' Q'+p(-59,452)+' '+p(-57,468),'none',1.7)+
+    ink('M'+p(-66,439)+' Q'+p(-61,452)+' '+p(-58,470)+
+    ' Q'+p(-59,453)+' '+p(-60,445)+'Z','#d0cdc5',0)+
+    ink('M'+p(-66,480)+' Q'+p(-58,476)+' '+p(-50,483)+
+    ' L'+p(-46,497)+' Q'+p(-43,505)+' '+p(-54,507)+
+    ' L'+p(-88,507)+' Q'+p(-95,505)+' '+p(-93,499)+
+    ' Q'+p(-89,493)+' '+p(-76,490)+'Z','#8e9088')+
+    ink('M'+p(-93,501)+' Q'+p(-72,505)+' '+p(-47,500)+
+    ' L'+p(-46,505)+' Q'+p(-51,510)+' '+p(-92,508)+'Z','#eab82f',2.4)+
+    ink('M'+p(-74,490)+'l13 2m-17 2l15 2','none',1.6);
+  const torso=ink('M'+p(-15,184)+' Q'+p(-15,203)+' '+p(-27,208)+
+    ' Q'+p(-shoulder,208)+' '+p(-shoulder,229)+
+    ' C'+p(-shoulder-4,248)+' '+p(-waist-7,281)+' '+p(-waist,309)+
+    ' Q'+p(-waist,335)+' '+p(-hip,354)+
+    ' Q'+p(0,379)+' '+p(hip,354)+
+    ' Q'+p(waist,335)+' '+p(waist,309)+
+    ' C'+p(waist+7,281)+' '+p(shoulder+4,248)+' '+p(shoulder,229)+
+    ' Q'+p(shoulder,208)+' '+p(27,208)+
+    ' Q'+p(15,203)+' '+p(15,184)+'Z',skin)+
+    ink('M'+p(-40,238)+' Q'+p(-24,251)+' '+p(-5,244)+
+    ' M'+p(5,244)+' Q'+p(24,251)+' '+p(40,238)+
+    ' M'+p(-16,271)+'q16 5 32 0m-32 15q16 5 32 0m-32 15q16 5 32 0','none',1.8)+
+    (female?ink('M'+p(-37,210)+' Q'+p(-26,230)+' '+p(0,231)+
+    ' Q'+p(26,230)+' '+p(37,210)+' L'+p(48,218)+' Q'+p(44,234)+' '+p(43,248)+
+    ' Q'+p(50,264)+' '+p(34,270)+' Q'+p(0,280)+' '+p(-34,270)+
+    ' Q'+p(-50,264)+' '+p(-43,248)+' Q'+p(-44,234)+' '+p(-48,218)+'Z','#989a93',3):'');
+  const shorts=ink('M'+p(-waist,326)+' Q'+p(0,341)+' '+p(waist,326)+
+    ' C'+p(47,347)+' '+p(63,357)+' '+p(68,377)+
+    ' Q'+p(72,389)+' '+p(70,397)+' Q'+p(59,402)+' '+p(45,401)+
+    ' Q'+p(25,396)+' '+p(0,383)+' Q'+p(-25,396)+' '+p(-45,401)+
+    ' Q'+p(-59,402)+' '+p(-70,397)+' Q'+p(-72,389)+' '+p(-68,377)+
+    ' C'+p(-63,357)+' '+p(-47,347)+' '+p(-waist,326)+'Z','url(#shorts)')+
+    ink('M'+p(-38,339)+' Q'+p(0,351)+' '+p(38,339)+
+    ' M'+p(-64,383)+' Q'+p(-51,389)+' '+p(-40,389)+
+    ' M'+p(40,389)+' Q'+p(51,389)+' '+p(64,383),'none',2);
+  const head='<g transform="translate('+cx+' 167)">'+
+    (female?ink('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    ink('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    ink('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    ink('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const barY=109+121*amount;
+  const wristX=female?45:51;
+  const elbowX=wristX+2+7*amount;
+  // From the front, foreshortening changes the visible upper-arm length.
+  // Keep the forearm under the hand throughout the descent and press.
+  const elbowY=barY+59+4*amount;
+  const joint=[cx-elbowX,elbowY];
+  const start=[cx-shoulder,225],end=[cx-wristX,barY+7];
+  const armShade='M'+coordinates(mid(start,joint,.19))+' Q'+
+    coordinates(sum(mid(start,joint,.55),[-9,0]))+' '+coordinates(mid(start,joint,.88));
+  const leftArm='<g filter="url(#arm-outline)" stroke="none">'+
+    '<ellipse cx="'+start[0]+'" cy="'+start[1]+'" rx="'+(female?13.5:16)+'" ry="13" fill="url(#skin)"/>'+
+    region(start,joint,female?18:22,12,skin)+
+    '<circle cx="'+joint[0]+'" cy="'+joint[1]+'" r="12" fill="#ebe9e2"/>'+
+    region(joint,end,female?14:16,9,skin)+'</g>'+
+    '<path d="'+armShade+'" fill="none" stroke="#bab6aa" stroke-width="1.55"/>';
+  const barStem='<path d="M351 '+barY+'H649" stroke="#252824" stroke-width="10"/>'+
+    '<path d="M351 '+(barY-1)+'H649" stroke="#c2c6ba" stroke-width="5"/>';
+  const plate='<g transform="translate(339 '+barY+')">'+
+    '<rect x="4" y="-5" width="18" height="10" rx="3" fill="#a6ab9e" stroke-width="2.3"/>'+
+    '<ellipse cx="9" rx="11.5" ry="42" fill="#60645c" stroke-width="2.6"/>'+
+    '<path d="M-3 -42h12q-11 9 -11 42q0 33 11 42H-3Z" fill="#75796f" stroke-width="1.4"/>'+
+    '<ellipse cx="-3" rx="12.5" ry="42" fill="#91958a" stroke-width="2.6"/>'+
+    '<ellipse cx="-3" rx="9" ry="35" fill="none" stroke="#bec2b6" stroke-width="1.4"/>'+
+    '<ellipse cx="-3" rx="5.8" ry="9" fill="#454a41" stroke-width="1.8"/>'+
+    '<rect x="-23" y="-4.4" width="19" height="8.8" rx="3.4" fill="#b8bcb1" stroke-width="2"/>'+
+    '<path d="M15 -6h5v12h-5Z" fill="#525750" stroke-width="1.5"/></g>';
+  const bar=barStem+pair(plate);
+  const palm='<g transform="translate('+(cx-wristX)+' '+barY+')">'+
+    ink('M-10 -8Q-15 -2 -12 6Q-10 11 -3 13Q5 13 11 8Q15 4 14 -3Q13 -10 6 -11Z',skin,2.6)+'</g>';
+  const fingers='<g transform="translate('+(cx-wristX)+' '+barY+')">'+
+    ink('M-13 -3Q-13 -9 -9 -9Q-7 -9 -6 -6Q-7 -12 -3 -12Q0 -12 1 -8Q2 -12 5 -11Q8 -11 9 -7Q12 -10 14 -6L14 1Q13 5 10 5Q7 7 5 4Q2 7 -1 5Q-4 7 -6 4Q-10 6 -12 2Z',skin,2.3)+
+    ink('M-6 -5l1 6m6 -7l1 6m6 -5v5','none',1.2)+
+    ink('M-11 5Q-7 0 -3 1L3 2Q7 3 5 6Q3 8 0 6L-3 5Q-6 9 -10 9Z',skin,1.45)+'</g>';
+  return bench+pair(leg)+torso+shorts+head+pair(leftArm)+pair(palm)+bar+pair(fingers);
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Lockout';}
+  else if(ms<2220){amount=smooth((ms-420)/1800);phase='Lower';}
+  else if(ms<2720){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2720)/1400);phase='Press';}
+  else{amount=0;phase='Lockout';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"271 48 458 477\" role=\"img\" aria-label=\"An athlete lowers a close-grip barbell toward the chest and presses it back up while lying on a bench.\">\n<defs>\n  <filter id=\"arm-outline\" x=\"-25%\" y=\"-18%\" width=\"150%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"500\" cy=\"512\" rx=\"154\" ry=\"7\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M327 512H673\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1484:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const lift=Math.max(0,side*amount);
+    const turn=(8+138*lift)*Math.PI/180;
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*12;
+    const drift=side*(13*(1-lift)+Math.sin(turn)*3);
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=(female?17:21)+3*lift;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.65,8)+' '+edge(distance,5.5)+
+      ' L'+edge(distance+4,5.5)+' L'+edge(distance+4,-5.5)+' L'+edge(distance,-5.5)+' C'+edge(distance*.65,-8)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.19,5)+' Q'+edge(distance*.45,7)+' '+edge(distance*.74,3),'none',1.55)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1),wrist,axis};
+  });
+
+  const weights=arms.map(({wrist:[x,y],axis},i)=>{
+    const side=i===0?-1:1;
+    const lift=Math.max(0,side*amount);
+    const angle=side*(16*(1-lift)+3);
+    const handTurn=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const centerX=x+8*axis[0],centerY=y+8*axis[1];
+    return '<g transform="translate('+centerX+' '+centerY+') rotate('+angle+')">'+
+      stroke('M-23 -3H23V3H-23Z','#9ea39a',1.8)+
+      stroke('M-30 -12Q-24 -15 -18 -10L-16 -6V9Q-21 15 -28 13L-33 8V-7Z M16 -8Q22 -15 29 -13L34 -8V8Q29 15 22 13L16 8Z','#535750',2.35)+
+      stroke('M-28 -10Q-23 -8 -23 0T-28 11 M28 -10Q23 -8 23 0T28 11','none',1.2)+
+      '<g transform="rotate('+(handTurn-angle)+') scale('+(-side)+' 1)">'+
+      stroke('M-5 -12Q-5 -8 -8 -6Q-11 -3 -10 2L-8 7Q-6 10 -3 8Q-1 11 2 9Q5 10 7 7Q10 7 10 3L9 -2Q8 -6 5 -8L5 -12','url(#skin)',1.65)+
+      stroke('M-6 0Q-7 4 -3 8 M-1 0Q-2 5 2 9 M4 0Q3 4 7 7','none',1.1)+
+      stroke('M-8 -5Q-4 -7 -1 -4L2 -1Q3 1 1 2Q0 3 -2 1L-5 -1Q-6 1 -8 1','url(#skin)',1.25)+
+      '</g></g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+weights;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+const perArm=4300;
+  const side=ms<perArm?-1:1;
+  const t=ms%perArm;
+  const label=side===-1?'Right arm':'Left arm';
+  let amount,phase;
+  if(t<420){amount=0;phase='Start · '+label;}
+  else if(t<1820){amount=smooth((t-420)/1400);phase='Lift · '+label;}
+  else if(t<2320){amount=1;phase='Hold · '+label;}
+  else if(t<4120){amount=1-smooth((t-2320)/1800);phase='Lower · '+label;}
+  else{amount=0;phase='Switch arms';}
+  amount*=side;
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"300 65 400 460\" role=\"img\" aria-label=\"An athlete curls one dumbbell at a time, lowering it before switching arms.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1485:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const lift=amount;
+    const turn=(8+132*lift)*Math.PI/180;
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*8;
+    const drift=side*(11-Math.sin(turn)*4);
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=(female?17:21)+3*lift;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.65,8)+' '+edge(distance,5.5)+
+      ' L'+edge(distance+4,5.5)+' L'+edge(distance+4,-5.5)+' L'+edge(distance,-5.5)+' C'+edge(distance*.65,-8)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.19,5)+' Q'+edge(distance*.45,7)+' '+edge(distance*.74,3),'none',1.55)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1),wrist,axis};
+  });
+
+  const weights=arms.map(({wrist:[x,y],axis},i)=>{
+    const side=i===0?-1:1;
+    const lift=amount;
+    // Project the neutral handle axis from depth toward vertical as the elbow bends.
+    const turn=radians(8+132*lift);
+    const across=side*(9+10*Math.abs(Math.cos(turn)));
+    const rise=28*Math.sin(turn);
+    const angle=Math.atan2(-rise,across)*180/Math.PI;
+    const perspective=Math.hypot(across,rise)/30;
+    const handTurn=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const centerX=x+8*axis[0],centerY=y+8*axis[1];
+    return '<g transform="translate('+centerX+' '+centerY+') rotate('+angle+')">'+
+      '<g transform="scale('+perspective+' 1)">'+
+      stroke('M-23 -3H23V3H-23Z','#9ea39a',1.8)+
+      stroke('M-30 -12Q-24 -15 -18 -10L-16 -6V9Q-21 15 -28 13L-33 8V-7Z M16 -8Q22 -15 29 -13L34 -8V8Q29 15 22 13L16 8Z','#535750',2.35)+
+      stroke('M-28 -10Q-23 -8 -23 0T-28 11 M28 -10Q23 -8 23 0T28 11','none',1.2)+'</g>'+
+      '<g transform="rotate('+(handTurn-angle)+') scale('+(-side)+' 1)">'+
+      stroke('M-5 -12Q-5 -8 -8 -6Q-11 -3 -10 2L-8 7Q-6 10 -3 8Q-1 11 2 9Q5 10 7 7Q10 7 10 3L9 -2Q8 -6 5 -8L5 -12','url(#skin)',1.65)+
+      stroke('M-6 0Q-7 4 -3 8 M-1 0Q-2 5 2 9 M4 0Q3 4 7 7','none',1.1)+
+      stroke('M-8 -5Q-4 -7 -1 -4L2 -1Q3 1 1 2Q0 3 -2 1L-5 -1Q-6 1 -8 1','url(#skin)',1.25)+
+      '</g></g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+weights;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"300 65 400 460\" role=\"img\" aria-label=\"Front view of an athlete curling both dumbbells with palms facing inward.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1486:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const lift=amount;
+    const turn=(8+148*lift)*Math.PI/180;
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*8;
+    const drift=side*2;
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=(female?17:21)+3*lift;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const wristRadius=7.6;
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17+4*lift)+' '+edge(distance*.65,8+3*lift)+' '+edge(distance,wristRadius)+
+      ' L'+edge(distance+4,wristRadius)+' L'+edge(distance+4,-wristRadius)+' L'+edge(distance,-wristRadius)+
+      ' C'+edge(distance*.65,-8-3*lift)+' '+edge(distance*.23,-16-4*lift)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.16,2)+' C'+edge(distance*.29,10)+' '+edge(distance*.57,9)+' '+edge(distance*.84,3)+
+        ' C'+edge(distance*.60,5)+' '+edge(distance*.34,5)+' '+edge(distance*.16,2)+'Z','#bbb8ae',0)+
+      stroke('M'+edge(distance*.42,-3)+' Q'+edge(distance*.55,-6)+' '+edge(distance*.69,-3),'none',.85)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1),
+      wrist,axis,frontWrist:
+      stroke('M'+edge(distance-10,wristRadius+1.1)+' Q'+edge(distance-2,wristRadius)+' '+edge(distance+7,wristRadius-.5)+
+        ' L'+edge(distance+7,-wristRadius+.5)+' Q'+edge(distance-2,-wristRadius)+' '+edge(distance-10,-wristRadius-1.1)+'Z',upperFill,0)+
+      stroke('M'+edge(distance-10,wristRadius+1.1)+' Q'+edge(distance-2,wristRadius)+' '+edge(distance+7,wristRadius-.5)+
+        ' M'+edge(distance-10,-wristRadius-1.1)+' Q'+edge(distance-2,-wristRadius)+' '+edge(distance+7,-wristRadius+.5),'none',1.7)+
+      stroke('M'+edge(distance,6.6)+' C'+edge(distance*.74,6.9)+' '+edge(distance*.66,10.5)+' '+edge(distance*.45,10.4)+
+        ' Q'+edge(distance*.19,10.8)+' '+edge(distance*.03,9.6)+
+        ' M'+edge(distance,-6.7)+' C'+edge(distance*.73,-7)+' '+edge(distance*.54,-10.1)+' '+edge(distance*.34,-10)+
+        ' Q'+edge(distance*.17,-10.2)+' '+edge(distance*.09,-9.8),
+        'none',2)};
+  });
+
+  // Both hands stay the same distance apart on the rigid bar.
+  const {wrist:[,wristY],axis:[,axisY]}=arms[0];
+  const barY=wristY+8*axisY+15*amount;
+  const plates=[-1,1].map(side=>
+    '<g transform="translate('+(cx+side*181)+' '+barY+') scale('+side+' 1)">'+
+    stroke('M1 -5H21Q25 -5 25 0T21 5H1Z','#92958d',2)+
+    stroke('M12 -2H21','none',.85)+
+    stroke('M-7 -31H3C10 -31 15 -18 15 0S10 31 3 31H-7C0 24 0 -24 -7 -31Z','#414441',2.5)+
+    stroke('M4 -27C10 -23 12 -11 12 0S10 23 4 27','none',1.35)+
+    '<ellipse cx="-7" cy="0" rx="12" ry="31" fill="#62655f" stroke-width="2.5"/>'+
+    '<ellipse cx="-7" cy="0" rx="8.5" ry="26" fill="none" stroke="#8b8e84" stroke-width="1.15"/>'+
+    '<ellipse cx="-8" cy="0" rx="4.5" ry="8" fill="#343633" stroke-width="1.25"/>'+
+    stroke('M-22 -4H-9Q-6 -4 -6 0T-9 4H-22Z','#979c95',1.5)+'</g>'
+  ).join('');
+  const bar=stroke('M'+(cx-189)+' '+(barY-4)+'H'+(cx+189)+'v8H'+(cx-189)+'Z','#979c95',2.5)+
+    stroke('M'+(cx-164)+' '+(barY-1)+'H'+(cx+164),'none',1)+plates;
+  const hands=arms.map(({wrist:[x],axis},i)=>{
+    const angle=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const gripY=barY-8*amount;
+    return '<g transform="translate('+(x+8*axis[0])+' '+gripY+') rotate('+angle+') scale('+(i===0?1.32:-1.32)+' 1.24)">'+
+      stroke('M-5.75 -13L-5.55 -9Q-5.8 -7 -8 -5Q-11 -3 -11 2L-10 5Q-9 8 -6 7Q-4 10 -2 8Q0 10 3 8Q8 10 10 5L10 0Q9 -4 6 -6Q5.55 -8 5.55 -9L5.75 -13','url(#skin)',1.9)+
+      stroke('M-9 1Q-9 5 -6 7 M-5 4L-2 8 M0 4L3 8 M5 4L7 7','none',1)+
+      stroke('M-4 -4Q-2 -2 -2 1 M1 -4Q3 -2 3 1','none',.8)+'</g>';
+  }).join('');
+  const weights=bar+arms.map(arm=>arm.frontWrist).join('')+hands;
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+weights;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"275 65 450 460\" role=\"img\" aria-label=\"Front view of an athlete curling a barbell with a closed overhand grip.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1487:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  // Rotate around each shoulder. The forearm keeps a soft bend throughout.
+  const rise=78*(1-amount);
+  const arms=[-1,1].map(side=>{
+    const shoulderX=cx+side*(shoulder-10);
+    const skin=side===1?'url(#skin)':'#e4e2dc';
+    return '<g transform="translate('+shoulderX+' 179) scale('+side+' 1) rotate('+rise+')">'+
+      stroke('M-12 -9 C-7 -22 9 -24 22 -16 C39 -17 54 -13 66 -9 C78 -12 93 -8 106 -5 C123 -1 141 6 153 9 L151 23 C136 20 118 20 103 19 C87 19 76 16 66 10 C49 12 32 18 16 15 C3 19 -11 12 -14 2Z',skin,3)+
+      stroke('M-7 -10 C2 -19 15 -20 27 -14 C17 -12 8 -6 5 3 C-1 0 -5 -4 -7 -10Z','#bcb9af',0)+
+      stroke('M31 -9 C44 -8 54 -6 61 -2 M60 4 Q67 8 74 5 M81 -4 C98 -5 112 2 130 8','none',1.55)+
+      stroke('M82 5 C101 3 118 9 136 14 C113 13 98 9 82 5Z','#bcb9af',0)+
+      '<g transform="translate(157 17) rotate('+(-12*amount)+')">'+
+      stroke('M-4 -21H4V21H-4Z','#92958d',1.7)+
+      stroke('M-11 -34L-15 -28L-13 -17L-8 -15H9L15 -20V-29L10 -34Z M-11 34L-15 28L-13 17L-8 15H9L15 20V29L10 34Z','#535750',2.3)+
+      stroke('M-11 -29H9L12 -25 M-11 29H9L12 25','none',1.2)+
+      stroke('M-9 -7Q-6 -11 0 -11L7 -10Q13 -8 13 -3L13 5Q12 9 8 9Q5 12 1 9Q-2 11 -7 8L-11 6','url(#skin)',1.6)+
+      stroke('M5 -6Q9 -5 12 -4 M5 -1Q10 -1 13 0 M5 4Q8 4 12 5 M-5 -7Q0 -8 3 -5L4 -2Q1 0 -3 -2','none',1.1)+
+      '</g></g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"255 65 490 460\" role=\"img\" aria-label=\"Front view of an athlete lifting two dumbbells out to shoulder height with softly bent elbows.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1488:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' 150 '+(cx-35)+' 157 L'+(cx-shoulder+5)+' 163 Q'+(cx-shoulder-9)+' 171 '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' 172 '+(cx+shoulder-5)+' 163 L'+(cx+35)+' 156 C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' 156L'+(cx-27)+' 156Q'+(cx-20)+' 181 '+cx+' 184Q'+(cx+20)+' 181 '+(cx+27)+' 156L'+(cx+38)+' 156Q'+(cx+43)+' 178 '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' 178 '+(cx-38)+' 156Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' 188Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' 188M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  // Rotate the upper arm at the shoulder while the forearm stays near vertical.
+  const arms=[-1,1].map(side=>{
+    const shoulderJoint=[cx+side*(shoulder-4),177];
+    const upperAngle=radians(45-130*amount);
+    const elbow=[shoulderJoint[0]+side*71*Math.cos(upperAngle),shoulderJoint[1]+71*Math.sin(upperAngle)];
+    const wrist=[elbow[0]-side*(2+6*amount),elbow[1]-73];
+    const skin=side===1?'url(#skin)':'#e4e2dc';
+    const muscleTint='#c6c2b8';
+    const armScale=.80;
+    const shape=(a,b,width,tip,fill)=>stroke(contour(a,b,width*armScale,tip*armScale,.86),fill,0);
+    const extend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    const fist=extend(elbow,wrist,1.11);
+    const upperEdge=(along,across)=>coordinates([
+      shoulderJoint[0]+side*(Math.cos(upperAngle)*along-Math.sin(upperAngle)*across),
+      shoulderJoint[1]+Math.sin(upperAngle)*along+Math.cos(upperAngle)*across
+    ]);
+    const upperArm='M'+upperEdge(-13,-4)+
+      ' C'+upperEdge(-12,-15)+' '+upperEdge(2,-18)+' '+upperEdge(14,-17)+
+      ' C'+upperEdge(34,-16)+' '+upperEdge(51,-9)+' '+upperEdge(71,-9)+
+      ' Q'+upperEdge(81,0)+' '+upperEdge(71,9)+
+      ' C'+upperEdge(53,9)+' '+upperEdge(35,15)+' '+upperEdge(19,16)+
+      ' C'+upperEdge(4,19)+' '+upperEdge(-14,13)+' '+upperEdge(-13,-4)+'Z';
+    return '<g filter="url(#curl-arm-outline)">'+
+      stroke(upperArm,skin,0)+circle(elbow,10*armScale,skin)+shape(elbow,wrist,15,7,skin)+
+      '</g>'+
+      stroke('M'+upperEdge(-5,-9)+' C'+upperEdge(4,-15)+' '+upperEdge(17,-13)+' '+upperEdge(34,-9)+
+        ' C'+upperEdge(20,-9)+' '+upperEdge(9,-5)+' '+upperEdge(1,0)+' Q'+upperEdge(-3,-3)+' '+upperEdge(-5,-9)+'Z',muscleTint,0)+
+      stroke('M'+upperEdge(2,8)+' Q'+upperEdge(15,12)+' '+upperEdge(27,6),'none',1.15)+
+      shape(extend(elbow,wrist,.18),extend(elbow,wrist,.79),5,1,muscleTint)+
+      stroke('M'+coordinates([elbow[0]-side*8*armScale,elbow[1]-4*armScale])+' Q'+coordinates([elbow[0]-side*armScale,elbow[1]-10*armScale])+' '+coordinates([elbow[0]+side*5*armScale,elbow[1]-7*armScale]),'none',1.35)+
+      '<g transform="translate('+fist[0]+' '+fist[1]+') scale('+side+' 1)">'+
+      stroke('M-28 -3H28V3H-28Z','#959990',1.6)+
+      stroke('M-34 -10L-29 -14L-21 -13L-18 -9V9L-22 13L-30 14L-34 9Z M34 -10L29 -14L21 -13L18 -9V9L22 13L30 14L34 9Z','#555952',2.25)+
+      stroke('M-30 -10L-25 -8V9 M30 -10L25 -8V9','none',1.15)+
+      stroke('M-7 10L-9 5Q-13 2 -11 -3Q-11 -8 -7 -8Q-4 -11 -1 -8Q2 -11 5 -8Q9 -10 11 -6L12 0Q12 6 8 8L6 11','url(#skin)',1.6)+
+      stroke('M-6 -7Q-5 -4 -5 0 M-1 -7L0 -1 M5 -7L6 -1 M-9 3Q-5 0 -1 2L3 4','none',1.15)+
+      '</g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"270 0 460 525\" role=\"img\" aria-label=\"Front view of a standing athlete pressing two dumbbells from shoulder height to overhead.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1489:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*28,405],ankle=[cx+side*31,482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    return stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411),'none',1.35)+
+      '<g transform="translate('+ankle[0]+' 480) scale('+side+' 1)">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+  }).join('');
+  const neck=female?15:18;
+  const elevation=20*amount;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' '+(150-elevation*0.2)+' '+(cx-35)+' '+(157-elevation*0.66)+' L'+(cx-shoulder+5)+' '+(163-elevation*1)+' Q'+(cx-shoulder-9)+' '+(171-elevation*1)+' '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' '+(172-elevation*1)+' '+(cx+shoulder-5)+' '+(163-elevation*1)+' L'+(cx+35)+' '+(156-elevation*0.66)+' C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' '+(156-elevation*0.66)+'L'+(cx-27)+' '+(156-elevation*0.66)+'Q'+(cx-20)+' '+(181-elevation*0.32)+' '+cx+' '+(184-elevation*0.16)+'Q'+(cx+20)+' '+(181-elevation*0.32)+' '+(cx+27)+' '+(156-elevation*0.66)+'L'+(cx+38)+' '+(156-elevation*0.66)+'Q'+(cx+43)+' '+(178-elevation*0.5)+' '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' '+(178-elevation*0.5)+' '+(cx-38)+' '+(156-elevation*0.66)+'Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' '+(188-elevation*0.2)+'Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' '+(188-elevation*0.2)+'M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const turn=radians(8);
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*8;
+    const drift=side*(11-Math.sin(turn)*4);
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=female?17:21;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.65,8)+' '+edge(distance,5.5)+
+      ' L'+edge(distance+4,5.5)+' L'+edge(distance+4,-5.5)+' L'+edge(distance,-5.5)+' C'+edge(distance*.65,-8)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:'<g transform="translate(0 '+(-elevation)+')">'+outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.19,5)+' Q'+edge(distance*.45,7)+' '+edge(distance*.74,3),'none',1.55)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1)+'</g>',wrist:[wrist[0],wrist[1]-elevation],axis};
+  });
+
+  const weights=arms.map(({wrist:[x,y],axis},i)=>{
+    const side=i===0?-1:1;
+    // Keep the neutral grip at the same angle throughout the shrug.
+    const turn=radians(8);
+    const across=side*(9+10*Math.abs(Math.cos(turn)));
+    const rise=28*Math.sin(turn);
+    const angle=Math.atan2(-rise,across)*180/Math.PI;
+    const perspective=Math.hypot(across,rise)/30;
+    const handTurn=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const centerX=x+8*axis[0],centerY=y+8*axis[1];
+    return '<g transform="translate('+centerX+' '+centerY+') rotate('+angle+')">'+
+      '<g transform="scale('+perspective+' 1)">'+
+      stroke('M-23 -3H23V3H-23Z','#9ea39a',1.8)+
+      stroke('M-30 -12Q-24 -15 -18 -10L-16 -6V9Q-21 15 -28 13L-33 8V-7Z M16 -8Q22 -15 29 -13L34 -8V8Q29 15 22 13L16 8Z','#535750',2.35)+
+      stroke('M-28 -10Q-23 -8 -23 0T-28 11 M28 -10Q23 -8 23 0T28 11','none',1.2)+'</g>'+
+      '<g transform="rotate('+(handTurn-angle)+') scale('+(-side)+' 1)">'+
+      stroke('M-5 -12Q-5 -8 -8 -6Q-11 -3 -10 2L-8 7Q-6 10 -3 8Q-1 11 2 9Q5 10 7 7Q10 7 10 3L9 -2Q8 -6 5 -8L5 -12','url(#skin)',1.65)+
+      stroke('M-6 0Q-7 4 -3 8 M-1 0Q-2 5 2 9 M4 0Q3 4 7 7','none',1.1)+
+      stroke('M-8 -5Q-4 -7 -1 -4L2 -1Q3 1 1 2Q0 3 -2 1L-5 -1Q-6 1 -8 1','url(#skin)',1.25)+
+      '</g></g>';
+  }).join('');
+  return legs+torso+chest+shorts+head+arms.map(a=>a.art).join('')+weights;
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Shrug';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"300 65 400 460\" role=\"img\" aria-label=\"Front view of a standing athlete raising and lowering both shoulders with straight arms.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"511\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 511H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1500:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(f,female){
+  const upperWidth=female?21:24;
+  const thighWidth=female?32:34;
+  // Fixed segment lengths prevent shrinking arms or legs during rotation.
+  const hip=[506,452+15*f];
+  const torsoAngle=-178+64*f;
+  const shoulder=point(hip,158,torsoAngle);
+  const neck=point(shoulder,27,torsoAngle);
+  const head=point(neck,32,torsoAngle-9*f);
+  const thighAngle=-4-56*f;
+  const upperArmAngle=-168+131*f;
+  const armLength=104,forearmLength=96;
+  const arm=(off)=>{
+    const a=sum(shoulder,off);
+    const e=point(a,armLength,upperArmAngle);
+    return [a,e,point(e,forearmLength,upperArmAngle+7-3*f)];
+  };
+  const leg=(off)=>{
+    const h=sum(hip,off);
+    const k=point(h,134,thighAngle);
+    return [h,k,point(k,127,thighAngle+4+5*f)];
+  };
+  const [lh,lk,la]=leg([-4,-8]),[rh,rk,ra]=leg([4,5]);
+  const [ls,le,lw]=arm([0,-7]),[rs,re,rw]=arm([3,5]);
+  const weight=mid(lw,rw,.5);
+  const shortsHem=mid(rh,rk,.55);
+  function limb(start,joint,end,width,narrow,fill){
+    function offset(point,from,to,radius){
+      const dx=to[0]-from[0],dy=to[1]-from[1],m=Math.hypot(dx,dy)||1;
+      return coordinates([point[0]-dy*radius/m,point[1]+dx*radius/m]);
+    }
+    const edge=(point,r)=>offset(point,start,end,r);
+    const isLeg=width>=24;
+    const left1=edge(mid(start,joint,.36),width*(isLeg?1.14:1.17));
+    const left2=edge(mid(joint,end,isLeg?.26:.35),width*(isLeg?1.04:.59));
+    const right1=edge(mid(start,joint,.42),-width);
+    const right2=edge(mid(joint,end,isLeg?.34:.53),-width*(isLeg?.79:.57));
+    const d='M'+edge(start,width*.64)+' Q'+left1+' '+edge(joint,width*.51)+
+      (isLeg?' C'+left2+' '+edge(mid(joint,end,.64),width*.43)+' '+edge(end,narrow):' Q'+left2+' '+edge(end,narrow))+
+      ' Q'+coordinates(mid(joint,end,1.05))+' '+edge(end,-narrow)+
+      (isLeg?' C'+edge(mid(joint,end,.71),-width*.37)+' '+right2+' '+edge(joint,-width*.54):' Q'+right2+' '+edge(joint,-width*.54))+
+      ' Q'+right1+' '+edge(start,-width*.64)+
+      ' Q'+coordinates(mid(start,joint,-.08))+' '+edge(start,width*.64)+'Z';
+    const muscle='M'+edge(mid(start,joint,.17),width*.37)+
+      ' Q'+edge(mid(start,joint,.48),width*.59)+' '+edge(mid(start,joint,.86),width*.12)+
+      ' Q'+edge(mid(start,joint,.5),width*.29)+' '+edge(mid(start,joint,.17),width*.37)+'Z';
+    const lower='M'+edge(mid(joint,end,.1),width*.1)+
+      ' Q'+edge(mid(joint,end,isLeg?.30:.38),width*(isLeg?.72:.54))+' '+edge(mid(joint,end,isLeg?.65:.78),narrow*.61)+
+      ' Q'+edge(mid(joint,end,.39),width*.27)+' '+edge(mid(joint,end,.1),width*.1)+'Z';
+    const crease='M'+edge(mid(joint,end,.03),-width*.23)+
+      ' Q'+edge(mid(start,joint,.95),0)+' '+edge(mid(start,joint,.9),width*.19);
+    return '<path d="'+d+'" fill="'+fill+'"/>'+
+      '<path d="'+muscle+' '+lower+'" fill="#77746c" opacity=".19" stroke="none"/>'+
+      '<path d="'+crease+'" fill="none" stroke="#716d63" stroke-width="1.65" opacity=".76"/>';
+  }
+  function shoe(at,knee,dark){
+    // Toe points up from the ankle and rotates with the shin through the lift.
+    const shinAngle=Math.atan2(at[1]-knee[1],at[0]-knee[0])*180/Math.PI;
+    const toeAngle=shinAngle-84;
+    return '<g transform="translate('+coordinates(at)+') rotate('+toeAngle+')">'+
+      '<path d="M-10 -10Q1 -13 10 -10L15 -4Q32 -1 43 6L43 13Q18 18 -11 11Z" fill="'+(dark?'#777774':'#9c9c99')+'"/>'+
+      '<path d="M-11 8Q15 15 43 9L43 14Q15 21 -11 14Z" fill="#f0b91b"/>'+
+      '<path d="M12 -3l9 2m-9 3l14 3" stroke-width="2.3" fill="none"/></g>';
+  }
+  const dx=hip[0]-shoulder[0],dy=hip[1]-shoulder[1],length=Math.hypot(dx,dy);
+  const normal=[dy/length,-dx/length];
+  const edge=(t,r)=>{
+    // Flex through the waist without moving the shoulder or hip endpoints.
+    const flex=4*t*(1-t)*f;
+    return coordinates(sum(mid(shoulder,hip,t),normal.map(n=>n*(r-19*flex))));
+  };
+  const torso='<path d="M'+edge(0,female?24:27)+' Q'+edge(.24,female?38:45)+' '+edge(.49,25)+' Q'+edge(.73,18)+' '+edge(.90,21)+
+    ' Q'+edge(1.09,21)+' '+edge(1.09,0)+' Q'+edge(1.09,-19)+' '+edge(.93,-23)+' Q'+edge(.68,-23)+' '+edge(.45,-32)+' Q'+edge(.15,female?-35:-41)+' '+edge(0,-23)+
+    ' Q'+edge(-.11,0)+' '+edge(0,24)+'Z" fill="url(#skin)"/>'+
+    '<path d="M'+edge(.10,18)+' Q'+edge(.26,37)+' '+edge(.42,19)+' Q'+edge(.35,6)+' '+edge(.20,9)+' Q'+edge(.14,12)+' '+edge(.10,18)+'Z" fill="#cbc7be" opacity=".59" stroke="none"/>'+
+    '<path d="M'+edge(.35,-20)+' Q'+edge(.59,-15)+' '+edge(.86,3)+' Q'+edge(.72,-15)+' '+edge(.54,-23)+'Z" fill="#918b80" opacity=".23" stroke="none"/>'+
+    '<path d="M'+edge(.25,24)+' Q'+edge(.35,23)+' '+edge(.42,13)+
+    ' M'+edge(.46,17)+' Q'+edge(.63,10+5*f)+' '+edge(.87,13)+
+    ' M'+edge(.54,12)+' Q'+edge(.55,5)+' '+edge(.51,0)+
+    ' M'+edge(.64,12)+' Q'+edge(.66,4)+' '+edge(.62,-1)+
+    ' M'+edge(.74,12)+' Q'+edge(.76,5)+' '+edge(.73,0)+
+    ' M'+edge(.80,12)+' q2 -1 3 1" fill="none" stroke="#615d54" stroke-width="1.8" opacity=".82"/>'+
+    (female?'<path d="M'+edge(.06,25)+' C'+edge(.15,33)+' '+edge(.29,45)+' '+edge(.38,39)+' Q'+edge(.45,35)+' '+edge(.48,21)+
+    ' Q'+edge(.45,-5)+' '+edge(.43,-31)+' Q'+edge(.32,-35)+' '+edge(.20,-32)+' Q'+edge(.14,-16)+' '+edge(.04,-22)+
+    ' L'+edge(.13,-10)+' Q'+edge(.21,2)+' '+edge(.11,13)+'Z" fill="#93938d" stroke-width="2.8"/>'+
+    '<path d="M'+edge(.37,35)+' Q'+edge(.43,27)+' '+edge(.41,16)+' M'+edge(.45,25)+' Q'+edge(.45,0)+' '+edge(.40,-28)+'" fill="none" stroke="#ebe9df" stroke-width="2"/>':'');
+  const thigh=mid(rh,rk,.56), legDx=rk[0]-rh[0], legDy=rk[1]-rh[1];
+  const legLength=Math.hypot(legDx,legDy);
+  const legNormal=[-legDy/legLength,legDx/legLength];
+  const legEdge=(t,r)=>coordinates(sum(mid(rh,thigh,t),legNormal.map(n=>n*r)));
+  // One shared waist-to-thigh outline keeps the hip rounded when the body folds.
+  const shorts='<path d="M'+edge(.87,21)+
+    ' Q'+edge(.91,31)+' '+legEdge(.32,-26)+
+    ' Q'+legEdge(.76,-28)+' '+legEdge(1,-20)+
+    ' Q'+legEdge(1.12,0)+' '+legEdge(.98,23)+
+    ' C'+legEdge(.61,31)+' '+legEdge(-.15,38)+' '+edge(1.03,-25)+
+    ' Q'+edge(.94,-30)+' '+edge(.87,-24)+
+    ' Q'+edge(.89,-2)+' '+edge(.87,21)+'Z" fill="url(#shorts)"/>'+
+    '<path d="M'+edge(.91,20)+' Q'+edge(.94,0)+' '+edge(.92,-22)+
+    ' M'+legEdge(.94,-18)+' Q'+legEdge(1.01,1)+' '+legEdge(.90,22)+
+    ' M'+legEdge(.24,15)+' Q'+legEdge(.47,18)+' '+legEdge(.72,12)+'" fill="none" stroke="#555550" opacity=".58" stroke-width="1.8"/>';
+  const headAngle=-83+54*f;
+  const face='<g transform="translate('+coordinates(head)+') rotate('+headAngle+')">'+
+    (female?'<path d="M-22 -23C-47 -32 -52 -15 -54 5C-56 19 -63 23 -68 27C-53 28 -43 18 -42 7C-42 -6 -33 -13 -23 -13Z" fill="#777771"/><path d="M-31 -22l-2 10" stroke="#e3ad27" stroke-width="3"/>':'')+
+    '<path d="M-25 0Q-31 -25 -8 -33Q14 -39 24 -20L24 -9L32 -1L25 4L25 12Q24 21 12 26L-6 24Q-19 19 -22 7Z" fill="url(#skin)"/>'+
+    '<path d="M-24 9Q-37 -14 -22 -29Q-1 -47 20 -26L24 -19Q9 -22 4 -16Q-2 -3 -11 -3L-11 9Q-18 12 -24 9Z" fill="#a3a3a0"/>'+
+    '<path d="M-14 16Q3 19 21 13Q13 24 5 23L-6 22Z" fill="#d2cfc6" stroke="none"/>'+
+    '<path d="M-11 8q-8 -9 -12 -2q-1 6 7 8M11 -13q4 -2 10 0M15 -8l5 1M18 11l7 -1M4 16q3 2 7 1" fill="none" stroke-width="2"/></g>';
+  const dumbbell='<g transform="translate('+coordinates(weight)+') rotate('+(-6+20*f)+')">'+
+    '<rect x="-27" y="-5" width="54" height="10" rx="3" fill="#d1d1cd"/>'+
+    '<path d="M-36 -18L-24 -20L-20 -14V14L-26 20L-36 18L-39 12V-12Z M34 -18L24 -20L20 -14V14L26 20L34 18L39 12V-12Z" fill="#727271"/>'+
+    '<path d="M-32 -13v25m63 -25v25" stroke="#a9a9a5" stroke-width="2.4"/></g>';
+  return limb(lh,lk,la,thighWidth-3,6.5,'#dededb')+shoe(la,lk,true)+
+    limb(ls,le,lw,upperWidth-3,8,'#dededb')+
+    limb(rh,rk,ra,thighWidth,7.5,'url(#skin)')+shoe(ra,rk,false)+
+    region(shoulder,neck,19,15,'url(#skin)')+torso+shorts+face+
+    limb(rs,re,rw,upperWidth,9,'url(#skin)')+dumbbell+
+    '<ellipse cx="'+(rw[0]+1)+'" cy="'+(rw[1]+3)+'" rx="12" ry="9" fill="url(#skin)" stroke-width="3.2"/>'+
+    '<path d="M'+coordinates(sum(rw,[-4,5]))+'l8 0m-7 4l6 0" fill="none" stroke-width="1.5"/>';
+}
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Extend';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Lift';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Extend';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"87 154 765 352\" role=\"img\" aria-label=\"Side view of an athlete holding a dumbbell with both hands, lifting the torso and straight legs into a V.\">\n<defs>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"507\" cy=\"491\" rx=\"349\" ry=\"11\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M154 482H856\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"}
+};
+let jackknifeInstance=0;
+function mountJackknife(host,id=jackknifeId){
+  host.classList.toggle('curl-stage',exercises[id].standing);
+  const {motion,phase:samplePhase,markup}=approvedArt[id];
+  const suffix='-jackknife-'+(++jackknifeInstance);
+  host.innerHTML=markup.replace(/id="([^"]+)"/g,(_,name)=>'id="'+name+suffix+'"');
+  const figure=host.querySelector('[data-athlete]');
+  return (ms,still=false)=>{
+    const [amount,phase]=samplePhase(ms);
+    figure.innerHTML=motion(still?1:amount,figureStyle==='female').replace(/url\(#([^)\s]+)\)/g,(_,name)=>'url(#'+name+suffix+')');
+    return phase;
+  };
+}
+function previewJackknife(host,id){
+  const draw=mountJackknife(host,id);
+  const mounted=host.firstElementChild;
+  const start=performance.now();
+  let updated=0;
+  function frame(now){
+    if(!mounted.isConnected)return;
+    if(now-updated>=65){
+      draw((now-start)%exercises[id].repMs);
+      updated=now;
+    }
+    if(!reduced.matches)requestAnimationFrame(frame);
+  }
+  if(reduced.matches)draw(2000,true);
+  else{draw(0);requestAnimationFrame(frame);}
+}
+const jackknifeDialog=document.createElement('dialog');
+jackknifeDialog.id='jackknife-detail';
+jackknifeDialog.setAttribute('aria-labelledby','jackknife-title');
+jackknifeDialog.innerHTML=`
+  <header><h2 id="jackknife-title">Weighted Jackknife</h2><button id="jackknife-close" type="button">Close</button></header>
+  <div id="jackknife-large"></div>
+  <div id="jackknife-actions">
+    <p id="guided-timing"></p>
+    <label id="jackknife-rep-choice" for="jackknife-reps">Reps per set <input id="jackknife-reps" type="number" min="1" max="99" step="1" value="10" required inputmode="numeric"></label>
+    <div class="row"><button class="primary" id="jackknife-try" type="button">Try Now</button><button id="jackknife-schedule" type="button">Schedule</button></div>
+    <div id="jackknife-day" class="row" hidden><label for="jackknife-day-select">Training day</label><select id="jackknife-day-select"></select><button type="button" id="jackknife-save">Add to Plan</button></div>
+    <div id="jackknife-message" role="status"></div>
+  </div>`;
+document.body.append(jackknifeDialog);
+function showJackknife(id=jackknifeId){
+  guidedPreviewId=id;
+  $('jackknife-title').textContent=exercises[id].name;
+  $('guided-timing').textContent=jackknifeSets+' sets · '+(exercises[id].repMs/1000)+' seconds per rep';
+  $('jackknife-reps').value=plannedExercise(id,day).defaultReps;
+  const select=$('jackknife-day-select');
+  select.replaceChildren(...days.map((name,i)=>new Option(name,i)));
+  select.value=day;
+  $('jackknife-day').hidden=true;
+  $('jackknife-message').textContent='';
+  jackknifeDialog.showModal();
+  previewJackknife($('jackknife-large'),id);
+}
+jackknifeDialog.onclose=()=>$('jackknife-large').replaceChildren();
+$('jackknife-close').onclick=()=>jackknifeDialog.close();
+$('jackknife-schedule').onclick=()=>{
+  $('jackknife-day').hidden=!$('jackknife-day').hidden;
+  if(!$('jackknife-day').hidden)$('jackknife-day-select').focus();
+};
+$('jackknife-save').onclick=()=>{
+  const input=$('jackknife-reps');
+  if(!input.reportValidity())return;
+  const target=+$('jackknife-day-select').value;
+  jackknifePlanReps[guidedPlanKey(guidedPreviewId,target)]=input.valueAsNumber;
+  try{localStorage.setItem('fit-me-jackknife-reps',JSON.stringify(jackknifePlanReps));}catch{}
+  if(!week[target].includes(guidedPreviewId)){
+    week[target].push(guidedPreviewId);
+  }
+  save();
+  $('jackknife-message').textContent='Scheduled for '+days[target]+' · 2 sets of '+input.valueAsNumber;
+};
+$('jackknife-try').onclick=()=>{
+  const input=$('jackknife-reps');
+  if(!input.reportValidity())return;
+  jackknifeTryReps=input.valueAsNumber;
+  jackknifeDialog.close();
+  const exerciseId=guidedPreviewId;
+  $('HomeScreen').inert=true;
+  document.body.style.overflow='hidden';
+  $('warmup').hidden=false;
+  runWarmup(exerciseId);
+};
+const jackknifeMusic="<div id=\"audio-bar\"><button id=\"pick-track\">Select Your Music</button>\n    <div id=\"audio-controls\" hidden><span id=\"equalizer\"><i></i><i></i><i></i><i></i><i></i></span><button id=\"play-track\">Pause music</button><input id=\"volume\" type=\"range\" min=\"0\" max=\"1\" step=\".01\" value=\".4\" aria-label=\"Music volume\"></div></div>";
+function playScheduledJackknife(host,exercise){
+  host.classList.add('guided-workout-stage');
+  const figure=document.createElement('div');
+  figure.className='guided-workout-figure';
+  host.append(figure);
+  const draw=mountJackknife(figure,exercise.id);
+  const badge=document.createElement('span');
+  badge.className='jackknife-rep-badge guided-workout-reps';
+  badge.setAttribute('aria-hidden','true');
+  host.append(badge);
+  const total=exercise.duration*1000;
+  const count=exercise.defaultReps;
+  const repMs=exercise.repMs;
+  const perSet=repMs*count;
+  function frame(){
+    if(!figure.isConnected)return;
+    const left=deadline===null?remaining:Math.max(0,deadline-Date.now());
+    const elapsed=Math.max(0,Math.min(total-1,total-left));
+    const set=Math.min(jackknifeSets-1,Math.floor(elapsed/(perSet+jackknifeRestMs)));
+    const time=elapsed-set*(perSet+jackknifeRestMs);
+    const rest=time>=perSet;
+    const rep=Math.min(count,Math.floor(time/repMs)+1);
+    const phase=draw(rest?0:time%repMs,reduced.matches&&!rest);
+    paintJackknifeRep(badge,rest?null:rep);
+    $('step').textContent='Set '+(set+1)+' of '+jackknifeSets+' · Rep '+rep+' of '+count;
+    $('session-cue').textContent=rest?'Rest · '+Math.ceil((perSet+jackknifeRestMs-time)/1000)+'s':phase;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+let category='Gym';
+for(const button of $('categories').children){
+  button.onclick=()=>{category=button.textContent;$('search').value='';renderLibrary();};
+}
+function renderLibrary(){
+  for(const button of $('categories').children)button.setAttribute('aria-pressed',button.textContent===category);
+  const cards=$('cards'),query=$('search').value.trim().toLowerCase();
+  cards.replaceChildren();
+  const entries=approvedExercises.filter(e=>e.category===category &&
+    (e.name+' '+e.subgroup+' '+e.number).toLowerCase().includes(query));
+  $('count').textContent=entries.length+' exercises';
+  for(const subgroup of [...new Set(entries.map(e=>e.subgroup))].sort()){
+    const title=document.createElement('h3');
+    title.textContent=subgroup;
+    const grid=document.createElement('div');
+    grid.className='grid';
+    cards.append(title,grid);
+    for(const entry of entries.filter(e=>e.subgroup===subgroup).sort((a,b)=>a.name.localeCompare(b.name))){
+      const card=document.createElement('button');
+      card.type='button';
+      card.className='card';
+      const stage=document.createElement('span');
+      stage.className='athletic-preview';
+      stage.setAttribute('aria-hidden','true');
+      const label=document.createElement('strong');
+      label.textContent=entry.name;
+      card.append(stage,label);
+      grid.append(card);
+      previewJackknife(stage,entry.id);
+      card.onclick=()=>showJackknife(entry.id);
+    }
+  }
+  if(!entries.length)cards.textContent=query?'No matching exercises.':'No approved '+category+' exercises yet.';
+}
+let queue = [], index = 0, resting = false, remaining = 0, deadline = null, timer = null;
+let sessionDay = 0, completed = [], recorded = false;
+function recordSession() {
+  if (recorded || !queue.length) return;
+  recorded = true;
+  lastSession = {finishedAt:Date.now(),day:sessionDay,completed:[...completed],planned:queue.map(exercise => exercise.id)};
+  try { localStorage.setItem('fit-me-last-session-v1',JSON.stringify(lastSession)); } catch {}
+  renderCoach();
+}
+function paintClock() { $('clock').textContent = Math.ceil(remaining / 1000) + 's'; }
+function beginStep() {
+  const exercise = queue[index];
+  $('session-demo').replaceChildren();
+  const music=$('jackknife-session-music');
+  if(music){stopTrack();music.remove();}
+  $('session').classList.toggle('jackknife-session',!resting&&isGuidedExercise(exercise?.id));
+  $('pause').hidden = !exercise;
+  $('pause').textContent = 'Pause';
+  if (!exercise) {
+    deadline = null;
+    recordSession();
+    $('session-name').textContent = 'Session finished';
+    $('step').textContent = completed.length + ' of ' + queue.length + ' timed exercises finished';
+    $('session-cue').textContent = '';
+    $('clock').textContent = '';
+    $('advance').textContent = 'Done';
+    return;
+  }
+  $('session-name').textContent = resting ? 'Rest' : exercise.name;
+  $('step').textContent = (index+1) + ' of ' + queue.length + (resting ? ' · Up next' : ' · ' + exercise.variation);
+  $('session-cue').textContent = resting ? exercise.name : exercise.cue + ' ' + exercise.guidance;
+  $('advance').textContent = resting ? 'Skip rest' : 'Skip exercise';
+  if (!resting && isGuidedExercise(exercise.id)) {
+    const music=document.createElement('div');
+    music.id='jackknife-session-music';
+    music.innerHTML=jackknifeMusic;
+    $('session').prepend(music);
+    bindMusic();
+    playScheduledJackknife($('session-demo'),exercise);
+  }
+
+  remaining = (resting ? 15 : exercise.duration) * 1000;
+  deadline = Date.now() + remaining;
+  paintClock();
+}
+function advance(timed = false) {
+  if (!queue[index]) { $('session').close(); return; }
+  if (resting) resting = false;
+  else {
+    if (timed) completed.push(queue[index].id);
+    index++;
+    resting = index < queue.length;
+  }
+  beginStep();
+}
+function tick() {
+  if (deadline === null) return;
+  remaining = Math.max(0,deadline-Date.now());
+  paintClock();
+  if (!remaining) advance(true);
+}
+$('start').onclick = () => {
+  queue = week[day].map(id => plannedExercise(id,day));
+  sessionDay = day;
+  completed = [];
+  recorded = false;
+  index = 0;
+  resting = false;
+  $('session').showModal();
+  beginStep();
+  timer = setInterval(tick,100);
+};
+$('pause').onclick = () => {
+  if (deadline === null) { deadline = Date.now() + remaining; $('pause').textContent = 'Pause'; }
+  else { remaining = Math.max(0,deadline-Date.now()); deadline = null; paintClock(); $('pause').textContent = 'Resume'; }
+};
+$('advance').onclick = () => advance();
+$('end').onclick = () => $('session').close();
+$('session').addEventListener('close',() => { clearInterval(timer); deadline = null; recordSession(); $('session-demo').replaceChildren(); const music=$('jackknife-session-music');if(music){stopTrack();music.remove();} });
+$('detail').addEventListener('close',() => $('demo').replaceChildren());
+$('close-detail').onclick = () => $('detail').close();
+$('starter').onclick = () => { week[day] = [jackknifeId]; save(); };
+$('browse').onclick = () => $('library').scrollIntoView();
+$('search').oninput = renderLibrary;
+function drawAthlete(rise) {
+  const female = figureStyle === 'female';
+  const hip = 144 - 34 * rise;
+  const shoulder = hip - 52;
+  const knee = 44 - 15 * rise;
+  const kneeY = 160 - 13 * rise;
+  const width = female ? 19 : 23;
+  const waist = female ? 14 : 17;
+  const top = female ? '#28745b' : '#21554b';
+  const skin = '#cf8963';
+  const shadow = '#a85c42';
+  const pair = shape => shape + '<g transform="scale(-1 1)">' + shape + '</g>';
+  const legs = pair(`
+    <path fill="${skin}" d="M6 ${hip+5} L23 ${hip-3} Q${knee+11} ${kneeY-13} ${knee+8} ${kneeY+3}
+      Q${knee+7} ${kneeY+14} 42 189 H32 Q${knee-10} ${kneeY+14} ${knee-8} ${kneeY+5} Z"/>
+    <path fill="${shadow}" d="M${knee-7} ${kneeY} q7 6 13 0 Q${knee} ${kneeY+10} 35 187 H32Z"/>
+    <path fill="#192e2d" d="M0 ${hip-10} H19 Q${knee+1} ${kneeY-18} ${knee+7} ${kneeY-8} L${knee-8} ${kneeY+2} L0 ${hip+8}Z"/>
+    <path stroke="#729283" stroke-width="2" fill="none" d="M17 ${hip-7} L${knee+3} ${kneeY-9}"/>
+    <path fill="#f7faf5" d="M31 179 H43 V190 H31Z"/>
+    <path fill="#1d302f" d="M31 186 Q36 188 42 185 L48 189 Q57 190 55 196 H30Z"/>
+    <path stroke="#769489" stroke-width="2" d="M30 196H55"/> `);
+  const arms = pair(`
+    <path fill="${skin}" d="M${width-5} 8 Q${width+5} 9 43 -12 Q47 -15 47 -20 L50 -44 H40 L36 -22 L${width-6} -5Z"/>
+    <path fill="${shadow}" d="M${width} 7 L43 -12 Q48 -16 44 -21 L39 -17 L${width-2} 0Z"/>
+    <path fill="#233833" d="M39 -38 L50 -37 L49 -32 L38 -33Z"/>
+    <rect x="63" y="-62" width="8" height="40" rx="3" fill="#47675b"/>
+    <rect x="72" y="-67" width="11" height="50" rx="3" fill="#172d28"/>
+    <rect x="84" y="-57" width="5" height="30" rx="2" fill="#47675b"/>
+    <rect x="40" y="-48" width="11" height="11" rx="4" fill="${skin}"/>
+    <path stroke="${shadow}" stroke-width="1.2" d="M43 -47v5 M46 -47v5 M49 -46v4"/> `);
+  const shirt = pair(`
+    <path fill="${top}" d="M-.5 0 L7 -7 L${width-3} -6 Q${width-2} 5 ${width+2} 9 L${waist} 32 L19 44 H-.5Z"/>
+    <path fill="#153e37" opacity=".55" d="M${width+1} 9 L${waist} 32 L19 44 H12 L10 31Z"/> `);
+  $('intro').innerHTML = `<svg class="figure" viewBox="-107 -18 214 225" aria-hidden="true">
+    <ellipse cy="196" rx="73" ry="4" fill="#c4d6c8"/>
+    ${legs}
+    <g transform="translate(0 ${shoulder})">
+      <path stroke="#253a35" stroke-width="5" stroke-linecap="round" d="M-95 -42H95"/>
+      ${arms}
+      <path fill="${shadow}" d="M-6 -16 H6 L7 -7 L13 -5 L0 8 L-13 -5 L-7 -7Z"/>
+      ${shirt}
+      <path fill="#b5f47e" d="M-4 10H5L3 13H-1V17H-4Z"/>
+      ${female ? '<circle cy="-30" r="6" fill="#242a27"/>' : ''}
+      <path fill="${skin}" d="M-10 -25 Q0 -36 10 -25 V-17 Q8 -9 0 -9 Q-8 -9 -10 -17Z"/>
+      <path fill="#242a27" d="M-10 -18 Q-15 -33 0 -33 Q14 -33 10 -18 L7 -25 Q1 -24 -5 -27 L-9 -23Z"/>
+      <path stroke="#472d27" stroke-width="1.5" stroke-linecap="round" d="M-5 -20H-3 M3 -20H5"/>
+      <path stroke="#8e4935" stroke-width="1.3" fill="none" d="M-3 -14Q0 -12 3 -14"/>
+    </g></svg>`;
+}
+function animateIntro(now) {
+  const phase = (now % 2400) / 2400;
+  const progress = phase < .42 ? phase / .42 : (1-phase) / .58;
+  drawAthlete(reduced.matches ? 0 : (1-Math.cos(progress*Math.PI))/2);
+  if (!reduced.matches) requestAnimationFrame(runIntro);
+}
+const introStart = performance.now();
+function runIntro(now) {
+  animateIntro(now - introStart);
+}
+runIntro(introStart);
+
+renderPlan();
+renderLibrary();
+
+// The lift, suspended letters and transition share a single elapsed-time clock.
+function createSplash() {
+  const screen = $('launch');
+  const liftMs = 2700, staggerMs = 90, springMs = 660;
+  const settleAt = liftMs + 5*staggerMs + springMs;
+  const fadeAt = settleAt + 800;
+  const clamp = value => Math.min(1,Math.max(0,value));
+  const tags = [...'Fit-Me'].map((letter,i) => {
+    const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+    group.innerHTML = `<path stroke="#e4eaf4" stroke-width="2" fill="none"/>
+      <g><rect x="-20" y="0" width="40" height="55" rx="8" fill="url(#coral)" stroke="#ffb18c"/>
+      <circle cy="6" r="2.7" fill="#432b35"/>
+      <text text-anchor="middle" y="42" font-family="Arial,sans-serif" font-weight="900" font-size="34" fill="#151c2e">${letter}</text></g>`;
+    group.setAttribute('transform','translate('+((i-2.5)*44)+' 0)');
+    $('logo-tags').append(group);
+    return group;
+  });
+  // Keep ankles fixed while the knees move outward at the bottom of the squat.
+  function pose(rise) {
+    const bar = 224 - 112*rise;
+    const hip = bar+108, knee = 79-39*rise, kneeY = 333-24*rise;
+    $('lift').setAttribute('transform','translate(0 '+bar+')');
+    const leg = `<path d="M24 ${hip} L${knee} ${kneeY} L54 390" stroke="#334669" stroke-width="31" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+      <path d="M20 ${hip} L${knee} ${kneeY}" stroke="#334669" stroke-width="41" stroke-linecap="round"/>
+      <path d="M${knee+11} ${kneeY+7} L64 384" stroke="#51698e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M${knee-13} ${kneeY+15} l26 5" stroke="#ff805d" stroke-width="5"/>`;
+    $('splash-legs').innerHTML = leg+'<g transform="scale(-1 1)">'+leg+'</g>';
+  }
+  function paint(elapsed) {
+    const progress = clamp(elapsed/liftMs);
+    pose((1-Math.cos(progress*Math.PI))/2);
+    $('load-line').setAttribute('width',158*progress);
+    tags.forEach((tag,i) => {
+      const t = clamp((elapsed-liftMs-i*staggerMs)/springMs);
+      const drop = 1-Math.exp(-6*t)*Math.cos(10*t)*(1-t);
+      const y = 66*drop;
+      tag.setAttribute('opacity',clamp(t*8));
+      tag.firstElementChild.setAttribute('d','M0 0V'+(y+4));
+      tag.lastElementChild.setAttribute('transform','translate(0 '+y+')');
+    });
+    screen.style.opacity = 1-clamp((elapsed-fadeAt)/450);
+  }
+  let frame, start;
+  function finish() {
+    if (screen.hidden) return;
+    cancelAnimationFrame(frame);
+    screen.hidden = true;
+    startProfileFlow();
+  }
+  function animate(now) {
+    start ??= now;
+    const elapsed = now-start;
+    if (elapsed >= fadeAt+450) return finish();
+    paint(elapsed);
+    frame = requestAnimationFrame(animate);
+  }
+  document.body.style.overflow = 'hidden';
+  $('skip-launch').onclick = finish;
+  paint(reduced.matches ? settleAt : 0);
+  if (reduced.matches) setTimeout(finish,800);
+  else frame = requestAnimationFrame(animate);
+}
+// Local profile gate. Only completed profiles bypass the wizard.
+const profileKey = 'fit-me-profile-v1';
+const ages = Array.from({length:10},(_,i) => (i ? i*10+1 : 0)+'–'+(i+1)*10);
+const roles = ('Accountant|Analyst|Architect|Artist|Athlete|Banker|Barista|Business Owner|Caregiver|Chef|Civil Servant|Coach/Trainer|Construction Worker|Consultant|Content Creator|Delivery Rider|Dentist|Designer|Doctor|Driver|Electrician|Engineer|Entrepreneur|Farmer|Firefighter|Flight Attendant|Freelancer|Graphic Designer|Homemaker|Journalist|Lawyer|Librarian|Manager|Mechanic|Military|Musician|Nurse|Office Worker|Personal Trainer|Pharmacist|Photographer|Physiotherapist|Pilot|Police Officer|Professor|Programmer|Researcher|Retiree|Sales Executive|Scientist|Shopkeeper|Social Worker|Stay-at-Home Parent|Student|Teacher|Technician|Veterinarian|Writer|Yoga Instructor|Other').split('|');
+const interests = {
+  Gym:['Strength, weights & machines','M4 24H44M6 16V32M12 11V37M36 11V37M42 16V32'],
+  Physical:['Running, bodyweight, outdoor & sports','M26 9a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M9 23L17 15L27 17L35 25L43 22M26 18L20 28L31 33L30 43M20 28L13 37H4'],
+  Yoga:['Flexibility, mindfulness & balance','M19 9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M24 17V30M9 26L17 18L24 23L31 18L39 26M24 35Q3 23 5 34Q7 42 24 39Q41 42 43 34Q45 23 24 35']
+};
+function readProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem(profileKey));
+    if (typeof p?.name === 'string' && p.name.trim() && ages.includes(p.age) &&
+        roles.includes(p.role) && Object.hasOwn(interests,p.group) &&
+        Number.isInteger(p.minutes) && p.minutes>0 && p.minutes<=355 &&
+        (goals.some(g=>g[0]===p.goal) || (Array.isArray(p.categories) && p.categories.length))) return p;
+  } catch {}
+  return null;
+}
+const goals = [
+  ['Daily Healthy Habit','Build a simple, consistent routine','M8 12H40V40H8ZM8 20H40M16 7V15M32 7V15M17 29L22 34L32 24'],
+  ['Boost Energy & Mood','Feel active and refreshed every day','M27 4L9 27H22L19 44L39 19H26Z'],
+  ['Strength & Fitness','Get stronger and build stamina',interests.Gym[1]],
+  ['Stress Relief & Flexibility','Relax my body and clear my mind',interests.Yoga[1]],
+  ['Weight & Body Balance','Stay fit, light, and healthy','M24 6V41M12 41H36M6 14H42M12 14L4 30H20ZM36 14L28 30H44Z']
+];
+function goalScreen() {
+  title('Why are you doing this exercise?');
+  const caption = document.createElement('p');
+  caption.textContent = 'Pick what matters most to you today.';
+  question.append(caption);
+  const list = choiceList(goals.map(goal=>goal[0]),'goal','options goals');
+  goals.forEach(([name,description,path],i) => {
+    list.children[i].innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><strong>${name}<small>${description}</small></strong>`;
+  });
+}
+function saveProfile() {
+  try { localStorage.setItem(profileKey,JSON.stringify(profile)); return true; }
+  catch { return false; }
+}
+function beginWarmup() {
+  enterHome();
+  $('library').scrollIntoView();
+}
+function editGoal() {
+  stage=5;
+  $('HomeScreen').inert=true;
+  $('onboard').hidden=false;
+  $('wizard').hidden=false;
+  $('returning').hidden=true;
+  document.body.style.overflow='hidden';
+  showStep();
+}
+
+const savedProfile = readProfile();
+if(savedProfile && !goals.some(([name])=>name===savedProfile.goal)) savedProfile.goal='';
+const profile = savedProfile || {name:'',age:'',role:'',group:'',minutes:30,goal:''};
+let stage = 0;
+const question = $('question');
+const forward = $('forward');
+function motion(element,from,duration=280) {
+  if (!reduced.matches) element.animate([from,{opacity:1,transform:'none'}],{duration,easing:'ease-out'});
+}
+function title(text) {
+  const heading = document.createElement('h2');
+  heading.tabIndex = -1;
+  heading.id = 'prompt-title';
+  heading.textContent = text;
+  question.append(heading);
+}
+function inputField(type,placeholder) {
+  const field = document.createElement('input');
+  field.type = type;
+  field.placeholder = placeholder;
+  field.setAttribute('aria-label',placeholder);
+  question.append(field);
+  return field;
+}
+function choiceList(options,key,style='options') {
+  const list = document.createElement('div');
+  list.className = style;
+  
+  function update() {
+    for (const button of list.children) {
+      const selected = profile[key]===button.value;
+      button.setAttribute('aria-pressed',selected);
+    }
+    forward.disabled = !profile[key].length;
+  }
+  for (const value of options) {
+    const button = document.createElement('button');
+    button.value = value;
+    button.textContent = value;
+    if (key==='group') {
+      const [caption,path] = interests[value];
+      button.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><strong>${value}<small>${caption}</small></strong>`;
+    }
+    button.onclick = () => {
+      profile[key] = value;
+      update();
+    };
+    list.append(button);
+  }
+  question.append(list);
+  update();
+  return list;
+}
+function nameScreen() {
+  title('Your name, please?');
+  const field = inputField('text','Your name');
+  field.autocomplete = 'given-name';
+  field.maxLength = 60;
+  field.value = profile.name;
+  field.oninput = () => {
+    profile.name = field.value.trim();
+    forward.disabled = !profile.name;
+  };
+  field.onkeydown = event => {
+    if (event.key==='Enter' && !event.isComposing) forward.click();
+  };
+  field.oninput();
+}
+function ageScreen() {
+  title('Your age group');
+  const list = document.createElement('div');
+  list.className = 'age-list';
+  list.setAttribute('role','radiogroup');
+  list.setAttribute('aria-labelledby','prompt-title');
+  for (const age of ages) {
+    const row = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'age-group';
+    radio.value = age;
+    radio.checked = age === profile.age;
+    row.classList.toggle('selected',radio.checked);
+    row.append(radio,age);
+    list.append(row);
+  }
+  list.onchange = event => {
+    profile.age = event.target.value;
+    for (const row of list.children) row.classList.toggle('selected',row.firstElementChild.checked);
+    forward.disabled = false;
+  };
+  question.append(list);
+  forward.disabled = !profile.age;
+}
+function roleScreen() {
+  title('Who are you?');
+  const field = inputField('search','Search professions and lifestyles');
+  const list = choiceList(roles,'role','chips');
+  const empty = document.createElement('p');
+  empty.textContent = 'No matches. Try another search or select Other.';
+  empty.hidden = true;
+  question.append(empty);
+  field.oninput = () => {
+    const query = field.value.trim().toLowerCase();
+    for (const button of list.children) button.hidden = !button.value.toLowerCase().includes(query);
+    empty.hidden = !!list.querySelector('button:not([hidden])');
+    list.scrollTop = 0;
+  };
+}
+function groupScreen() {
+  title('Which exercise group are you interested in?');
+  choiceList(Object.keys(interests),'group');
+}
+function timeScreen() {
+  title('Select your daily exercise time');
+  const drums = document.createElement('div');
+  drums.className = 'drums';
+  question.append(drums);
+  const values = [Math.floor(profile.minutes/60),profile.minutes%60];
+  function wheel(index,count,step,unit) {
+    const drum = document.createElement('div');
+    drum.className = 'drum';
+    const label = document.createElement('b');
+    label.textContent = unit;
+    drums.append(drum,label);
+    function select(i) {
+      values[index] = i*step;
+      profile.minutes = values[0]*60+values[1];
+      forward.disabled = profile.minutes===0;
+      Array.from(drum.children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+    }
+    for (let i=0;i<count;i++) {
+      const button = document.createElement('button');
+      button.textContent = String(i*step).padStart(2,'0');
+      button.setAttribute('aria-label',i*step+' '+unit);
+      button.onclick = () => { drum.scrollTop=i*48; select(i); };
+      button.onkeydown = event => {
+        if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        const target = drum.children[i+(event.key==='ArrowUp'?-1:1)];
+        if (target) { target.focus({preventScroll:true}); target.click(); }
+      };
+      drum.append(button);
+    }
+    const initial = values[index]/step;
+    drum.scrollTop = initial*48;
+    select(initial);
+    drum.onscroll = () => {
+      if (drum.isConnected) select(Math.max(0,Math.min(count-1,Math.round(drum.scrollTop/48))));
+    };
+  }
+  wheel(0,6,1,'Hr');
+  wheel(1,12,5,'Min');
+}
+const screens = [nameScreen,ageScreen,roleScreen,groupScreen,timeScreen,goalScreen];
+function showStep(direction=1) {
+  question.replaceChildren();
+  $('back').style.visibility = stage ? 'visible' : 'hidden';
+  $('step-count').textContent = (stage+1)+' / 6';
+  $('track').setAttribute('aria-valuenow',stage+1);
+  $('fill').style.width = (stage+1)/6*100+'%';
+  forward.textContent = stage===0?'Next':stage===5?"Explore Exercises":'Continue';
+  screens[stage]();
+  question.scrollTop = 0;
+  $('prompt-title').focus({preventScroll:true});
+  motion($('prompt-title'),{opacity:0,transform:'translateX('+direction*22+'px)'});
+}
+$('back').onclick = () => { if (stage>0) { stage--; showStep(-1); } };
+forward.onclick = () => {
+  if (stage<5) { stage++; showStep(); return; }
+  if (!saveProfile()) {
+    $('storage-message').hidden = false;
+    $('storage-message').textContent = 'This browser blocked saving. Your profile will last for this visit.';
+    forward.textContent = 'Continue to Fit-Me';
+    forward.onclick = beginWarmup;
+    $('back').disabled = true;
+    return;
+  }
+  beginWarmup();
+};
+function enterHome() {
+  category = profile.group;
+  renderLibrary();
+  const note = $('profile-note') || document.createElement('p');
+  note.id='profile-note';
+  note.textContent = profile.minutes+' min daily · '+(profile.goal || profile.categories.join(' · '));
+  $('coach').insertBefore(note,$('coach-last'));
+  $('onboard').hidden = true;
+  $('HomeScreen').inert = false;
+  document.body.style.overflow = '';
+  motion($('HomeScreen'),{opacity:0,transform:'translateY(14px)'},450);
+}
+function startProfileFlow() {
+  $('onboard').inert = false;
+  if (savedProfile) {
+    $('returning').querySelector('svg').getAnimations().forEach(animation=>{ animation.currentTime=0; animation.play(); });
+    motion($('returning'),{opacity:0,transform:'scale(.93)'},480);
+    setTimeout(profile.goal ? enterHome : editGoal,reduced.matches?1000:1900);
+  } else $('prompt-title').focus({preventScroll:true});
+}
+// Prepare the destination behind the splash so the home screen never flashes.
+$('onboard').hidden = false;
+if (savedProfile) {
+  $('wizard').hidden = true;
+  $('returning').hidden = false;
+  $('greeting').textContent = 'Hello '+profile.name+', welcome back!';
+} else showStep();
+const warmBody = $('warm-body');
+let warmFrame;
+function closeWarmup() {
+  cancelAnimationFrame(warmFrame);
+  stopTrack();
+  $('warmup').hidden=true;
+  warmBody.replaceChildren();
+  $('HomeScreen').inert=false;
+  document.body.style.overflow='';
+}
+function runWarmup(moveId) {
+  const {name,cue}=exercises[moveId];
+  const repsForWorkout=jackknifeTryReps,setsForWorkout=jackknifeSets;
+  const repMs=exercises[moveId].repMs,setMs=repMs*repsForWorkout,restMs=jackknifeRestMs;
+  const length=setsForWorkout*setMs+(setsForWorkout-1)*restMs;
+  let elapsed=0, last=performance.now(), paused=false, finished=false;
+  warmBody.innerHTML=`
+    <div id="audio-bar"><button id="pick-track">Select Your Music</button>
+    <div id="audio-controls" hidden><span id="equalizer"><i></i><i></i><i></i><i></i><i></i></span><button id="play-track">Pause music</button><input id="volume" type="range" min="0" max="1" step=".01" value=".4" aria-label="Music volume"></div></div>
+    <header><strong class="kicker" id="set-label"></strong><span id="progress-label"></span></header>
+    <h2>${name}</h2><p>${cue}</p>
+    <div id="live-pose" class="guided-workout-stage"><div id="rep-big" class="guided-workout-reps"></div></div>
+    <div id="rep-status"></div>
+    <div class="row"><button id="hold-work">Pause</button><button class="action" id="end-work">Finish</button></div>`;
+  $('warmup').scrollTop=0;
+  const stage=document.createElement('div');
+  stage.className='guided-workout-figure';
+  $('live-pose').prepend(stage);
+  const draw=mountJackknife(stage,moveId);
+  {
+    const stats=$('set-label').parentElement;
+    stats.classList.add('jackknife-stats');
+    $('live-pose').after(stats);
+  }
+  bindMusic();
+  function finish() {
+    if (finished) return;
+    finished=true;
+    cancelAnimationFrame(warmFrame);
+    document.removeEventListener('visibilitychange',visibility);
+    stopTrack();
+    const full=Math.min(setsForWorkout,Math.floor(elapsed/(setMs+restMs)));
+    const partial=Math.min(repsForWorkout,Math.floor((elapsed-full*(setMs+restMs))/repMs+1e-8));
+    const total=Math.min(setsForWorkout*repsForWorkout,full*repsForWorkout+partial);
+    if(total) {
+      lastSession={day:(new Date().getDay()+6)%7,finishedAt:Date.now(),planned:[moveId],completed:total===setsForWorkout*repsForWorkout?[moveId]:[],warmReps:total,warmName:name};
+      try {localStorage.setItem('fit-me-last-session-v1',JSON.stringify(lastSession));} catch {}
+      renderCoach();
+    }
+    warmBody.innerHTML='<h2>'+ 'Workout '+(total===setsForWorkout*repsForWorkout?'complete':'summary')+'</h2><p>'+name+' · '+total+' of '+(repsForWorkout*setsForWorkout)+' timed reps</p><button class="action" id="done-work">Back to Home</button>';
+    $('done-work').onclick=closeWarmup;
+  }
+  function pause() {
+    paused=!paused;
+    $('hold-work').textContent=paused?'Resume':'Pause';
+    if (paused) { cancelAnimationFrame(warmFrame); $('rep-status').textContent='Paused'; }
+    else {last=performance.now(); warmFrame=requestAnimationFrame(frame);}
+  }
+  function visibility(){if(document.hidden && !paused)pause();}
+  document.addEventListener('visibilitychange',visibility);
+  $('hold-work').onclick=pause;
+  $('end-work').onclick=finish;
+  function frame(now) {
+    if(finished||paused)return;
+    elapsed+=Math.max(0,now-last);last=now;
+    if(elapsed>=length) return finish();
+    const set=Math.floor(elapsed/(setMs+restMs));
+    const local=elapsed-set*(setMs+restMs);
+    const rest=local>=setMs;
+    const done=rest?repsForWorkout:Math.floor(local/repMs);
+    const phase=draw(rest?0:local%repMs,reduced.matches&&!rest);
+    $('set-label').textContent='Set '+(set+1)+' of '+setsForWorkout;
+    $('progress-label').textContent='Rep '+Math.min(repsForWorkout,done+1)+' of '+repsForWorkout;
+    $('rep-status').textContent=rest?'Rest · '+Math.ceil((setMs+restMs-local)/1000)+'s':phase;
+    paintJackknifeRep($('rep-big'),rest?null:done+1);
+    warmFrame=requestAnimationFrame(frame);
+  }
+  frame(last);
+}
+
+// Single-line excerpts from historical public-domain scores, rendered locally.
+const tracks = [
+  {title:'Ode to Joy',source:'Beethoven · Symphony No. 9, Schott 1826',beat:.48,
+    notes:'66 66 67 69 69 67 66 64 62 62 64 66 66:1.5 64:.5 64:2 66 66 67 69 69 67 66 64 62 62 64 66 64:1.5 62:.5 62:2'},
+  {title:'Ah, vous dirai-je, maman',source:'Mozart · K. 265, theme, 1785',beat:.54,
+    notes:'60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2 67 67 65 65 64 64 62:2 67 67 65 65 64 64 62:2 60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2'}
+];
+let audioContext,volumeNode,sourceNode;
+function stopTrack() {
+  if (sourceNode) {sourceNode.stop();sourceNode.disconnect();sourceNode=null;}
+  if ($('audio-controls')) $('audio-controls').hidden=true;
+  if ($('pick-track')) $('pick-track').textContent='Select Your Music';
+}
+function renderMelody(track) {
+  const notes=track.notes.split(' ').map(note=>note.split(':').map(Number));
+  const rate=audioContext.sampleRate;
+  const length=notes.reduce((n,[,beats=1])=>n+Math.round(rate*beats*track.beat),0);
+  const buffer=audioContext.createBuffer(1,length,rate);
+  const samples=buffer.getChannelData(0);
+  let offset=0;
+  for(const [pitch,beats=1] of notes) {
+    const frequency=440*2**((pitch-69)/12);
+    const size=Math.round(rate*beats*track.beat);
+    for(let i=0;i<size;i++) {
+      const t=i/rate;
+      const envelope=Math.min(1,t*80,(size-i)/rate*15)*Math.exp(-2*t);
+      samples[offset+i]=.4*Math.sin(2*Math.PI*frequency*t)*envelope;
+    }
+    offset+=size;
+  }
+  return buffer;
+}
+function bindMusic() {
+  const menu=$('music-menu');
+  function showPlaying(playing) {
+    $('equalizer').classList.toggle('playing',playing);
+    $('play-track').textContent=playing?'Pause music':'Play music';
+  }
+  function choose(track) {
+    stopTrack();
+    audioContext ??= new AudioContext();
+    audioContext.resume();
+    if (!volumeNode) {
+      volumeNode=audioContext.createGain();
+      volumeNode.connect(audioContext.destination);
+    }
+    volumeNode.gain.value=Number($('volume').value);
+    sourceNode=audioContext.createBufferSource();
+    sourceNode.buffer=renderMelody(track);
+    sourceNode.loop=true;
+    sourceNode.connect(volumeNode);
+    sourceNode.start();
+    $('pick-track').textContent=track.title;
+    $('audio-controls').hidden=false;
+    showPlaying(true);
+    menu.close();
+  }
+  function results() {
+    $('tracks').replaceChildren();
+    for(const track of tracks) {
+      if(!(track.title+' '+track.source).toLowerCase().includes($('find-track').value.trim().toLowerCase())) continue;
+      const button=document.createElement('button');
+      button.innerHTML=track.title+'<small>'+track.source+'</small>';
+      button.onclick=()=>choose(track);
+      $('tracks').append(button);
+    }
+    if (!$('tracks').children.length) $('tracks').textContent='No matching tracks';
+  }
+  $('pick-track').onclick=()=>{$('find-track').value='';results();menu.showModal();};
+  $('find-track').oninput=results;
+  $('dismiss-music').onclick=()=>menu.close();
+  $('silence').onclick=()=>{stopTrack();menu.close();};
+  $('volume').oninput=()=>{volumeNode.gain.value=Number($('volume').value);};
+  $('play-track').onclick=async()=>{
+    if(audioContext.state==='running') await audioContext.suspend();
+    else await audioContext.resume();
+    if(sourceNode) showPlaying(audioContext.state==='running');
+  };
+}
+
+$('warm-entry').onclick=()=>{$('library').scrollIntoView();};
+createSplash();
+</script>
+</html>
+
