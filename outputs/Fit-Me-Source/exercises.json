@@ -118,5 +118,17 @@
     "viewBox": "87 154 765 352",
     "standing": false,
     "sha256": "e15e392c782dd2190f96b82b343ebfe8085e67904c69e3c23787bf47235e27a4"
+  },
+  {
+    "id": 1510,
+    "number": "1.3.1",
+    "name": "Standing Dumbbell Calf Raise",
+    "category": "Gym",
+    "subgroup": "Lower Body",
+    "folder": "1-Gym/1.3-Lower-Body/1.3.1-Standing-Dumbbell-Calf-Raise",
+    "cue": "Keep your forefeet planted. Raise both heels, then lower with control.",
+    "viewBox": "300 45 400 480",
+    "standing": true,
+    "sha256": "fc3a0f9f4ab40578d6e1ecd040db8d79ef853f692532c84c97d210ec804d2316"
   }
 ]

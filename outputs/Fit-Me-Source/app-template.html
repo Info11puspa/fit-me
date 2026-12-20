@@ -260,6 +260,11 @@ dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-
 <dialog id="music-menu" aria-labelledby="music-title">
   <header><h2 id="music-title">Select Your Music</h2><button id="dismiss-music">Close</button></header>
   <p>Offline music · Public-domain melodies</p>
+  <label for="device-song">Choose a song from this device</label>
+  <input id="device-song" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac">
+  <label for="music-volume">Workout music volume</label>
+  <input id="music-volume" type="range" min="0" max="1" step=".01" value=".4">
+  <p id="music-status" role="status"></p>
   <input type="search" id="find-track" placeholder="Search tracks" aria-label="Search tracks">
   <div id="tracks"></div>
   <button id="silence">No music</button>
@@ -268,6 +273,7 @@ dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-
 <main id="HomeScreen" inert>
   <header><h1>Fit-Me</h1><label id="figure-choice">Figure <select id="figure-style"><option value="female">Female</option><option value="male">Male</option></select></label></header>
   <button id="warm-entry">Today's Warmup</button>
+  <button id="home-music" type="button">Workout Music</button>
   <section class="hero">
     <div><h2>Make your excecise habit easy, consistant and schduled</h2><button class="primary" id="browse">Browse exercises</button></div>
     <div id="intro" role="img" aria-label="Front view of a figure rising from an overhead barbell squat"></div>
@@ -1145,11 +1151,31 @@ const tracks = [
   {title:'Ah, vous dirai-je, maman',source:'Mozart · K. 265, theme, 1785',beat:.54,
     notes:'60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2 67 67 65 65 64 64 62:2 67 67 65 65 64 64 62:2 60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2'}
 ];
-let audioContext,volumeNode,sourceNode;
+let audioContext,volumeNode,sourceNode,deviceAudio,deviceUrl,selectedTrack;
+let musicVolume=.4;
+try {
+  const savedMusic=JSON.parse(localStorage.getItem('fit-me-music-v1'));
+  if (Number.isFinite(savedMusic?.volume)) musicVolume=Math.max(0,Math.min(1,savedMusic.volume));
+  selectedTrack=tracks.find(track=>track.title===savedMusic?.title);
+} catch {}
+function saveMusicSettings() {
+  try {localStorage.setItem('fit-me-music-v1',JSON.stringify({volume:musicVolume,title:selectedTrack?.notes?selectedTrack.title:null}));} catch {}
+}
+function syncMusicControls() {
+  const playing=deviceAudio?!deviceAudio.paused:!!sourceNode&&audioContext.state==='running';
+  $('music-volume').value=musicVolume;
+  if (!$('pick-track')) return;
+  $('pick-track').textContent=selectedTrack?.title||'Select Your Music';
+  $('audio-controls').hidden=!selectedTrack;
+  $('volume').value=musicVolume;
+  $('equalizer').classList.toggle('playing',playing);
+  $('play-track').textContent=playing?'Pause music':'Play music';
+}
 function stopTrack() {
   if (sourceNode) {sourceNode.stop();sourceNode.disconnect();sourceNode=null;}
-  if ($('audio-controls')) $('audio-controls').hidden=true;
-  if ($('pick-track')) $('pick-track').textContent='Select Your Music';
+  if (deviceAudio) {deviceAudio.pause();deviceAudio=null;}
+  if (deviceUrl) {URL.revokeObjectURL(deviceUrl);deviceUrl=null;}
+  syncMusicControls();
 }
 function renderMelody(track) {
   const notes=track.notes.split(' ').map(note=>note.split(':').map(Number));
@@ -1170,54 +1196,95 @@ function renderMelody(track) {
   }
   return buffer;
 }
-function bindMusic() {
-  const menu=$('music-menu');
-  function showPlaying(playing) {
-    $('equalizer').classList.toggle('playing',playing);
-    $('play-track').textContent=playing?'Pause music':'Play music';
-  }
-  function choose(track) {
-    stopTrack();
+async function toggleMusic() {
+  if (!selectedTrack) return;
+  try {
+    if (selectedTrack.file) {
+      if (!deviceAudio) {
+        deviceUrl=URL.createObjectURL(selectedTrack.file);
+        deviceAudio=new Audio(deviceUrl);
+        deviceAudio.loop=true;
+        deviceAudio.volume=musicVolume;
+      }
+      if (deviceAudio.paused) await deviceAudio.play();
+      else deviceAudio.pause();
+    } else {
     audioContext ??= new AudioContext();
-    audioContext.resume();
     if (!volumeNode) {
       volumeNode=audioContext.createGain();
       volumeNode.connect(audioContext.destination);
     }
-    volumeNode.gain.value=Number($('volume').value);
-    sourceNode=audioContext.createBufferSource();
-    sourceNode.buffer=renderMelody(track);
-    sourceNode.loop=true;
-    sourceNode.connect(volumeNode);
-    sourceNode.start();
-    $('pick-track').textContent=track.title;
-    $('audio-controls').hidden=false;
-    showPlaying(true);
-    menu.close();
+    volumeNode.gain.value=musicVolume;
+    if (!sourceNode) {
+      sourceNode=audioContext.createBufferSource();
+      sourceNode.buffer=renderMelody(selectedTrack);
+      sourceNode.loop=true;
+      sourceNode.connect(volumeNode);
+      sourceNode.start();
+      await audioContext.resume();
+    } else if (audioContext.state==='running') await audioContext.suspend();
+    else await audioContext.resume();
+    }
+    $('music-status').textContent='';
+  } catch {
+    stopTrack();
+    $('music-status').textContent='Could not play this track. Choose another audio file.';
+    if (!$('music-menu').open) $('music-menu').showModal();
   }
+  syncMusicControls();
+}
+function changeMusicVolume(event) {
+  musicVolume=Number(event.target.value);
+  if (volumeNode) volumeNode.gain.value=musicVolume;
+  if (deviceAudio) deviceAudio.volume=musicVolume;
+  saveMusicSettings();
+  syncMusicControls();
+}
+function selectMusic(track) {
+  stopTrack();
+  selectedTrack=track;
+  saveMusicSettings();
+  syncMusicControls();
+  $('music-status').textContent=track?'Selected: '+track.title:'';
+  $('music-menu').close();
+  if (track && $('pick-track')) void toggleMusic();
+}
+function openMusic() {
+  const menu=$('music-menu');
   function results() {
     $('tracks').replaceChildren();
     for(const track of tracks) {
       if(!(track.title+' '+track.source).toLowerCase().includes($('find-track').value.trim().toLowerCase())) continue;
       const button=document.createElement('button');
       button.innerHTML=track.title+'<small>'+track.source+'</small>';
-      button.onclick=()=>choose(track);
+      button.onclick=()=>selectMusic(track);
       $('tracks').append(button);
     }
     if (!$('tracks').children.length) $('tracks').textContent='No matching tracks';
   }
-  $('pick-track').onclick=()=>{$('find-track').value='';results();menu.showModal();};
+  $('find-track').value='';
   $('find-track').oninput=results;
   $('dismiss-music').onclick=()=>menu.close();
-  $('silence').onclick=()=>{stopTrack();menu.close();};
-  $('volume').oninput=()=>{volumeNode.gain.value=Number($('volume').value);};
-  $('play-track').onclick=async()=>{
-    if(audioContext.state==='running') await audioContext.suspend();
-    else await audioContext.resume();
-    if(sourceNode) showPlaying(audioContext.state==='running');
+  $('silence').onclick=()=>selectMusic(null);
+  $('device-song').onchange=event=>{
+    const [file]=event.target.files;
+    event.target.value='';
+    if (file) selectMusic({title:file.name,file});
   };
+  $('music-volume').oninput=changeMusicVolume;
+  $('music-status').textContent=selectedTrack?'Selected: '+selectedTrack.title:'';
+  results();
+  syncMusicControls();
+  menu.showModal();
+}
+function bindMusic() {
+  $('pick-track').onclick=openMusic;
+  $('volume').oninput=changeMusicVolume;
+  $('play-track').onclick=toggleMusic;
+  syncMusicControls();
 }
 
+$('home-music').onclick=openMusic;
 $('warm-entry').onclick=()=>{$('library').scrollIntoView();};
 createSplash();
 </script>

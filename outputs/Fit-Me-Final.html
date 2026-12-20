@@ -260,6 +260,11 @@ dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-
 <dialog id="music-menu" aria-labelledby="music-title">
   <header><h2 id="music-title">Select Your Music</h2><button id="dismiss-music">Close</button></header>
   <p>Offline music · Public-domain melodies</p>
+  <label for="device-song">Choose a song from this device</label>
+  <input id="device-song" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac">
+  <label for="music-volume">Workout music volume</label>
+  <input id="music-volume" type="range" min="0" max="1" step=".01" value=".4">
+  <p id="music-status" role="status"></p>
   <input type="search" id="find-track" placeholder="Search tracks" aria-label="Search tracks">
   <div id="tracks"></div>
   <button id="silence">No music</button>
@@ -268,6 +273,7 @@ dialog::backdrop{background:#080e0bdf} dialog .figure{height:190px} #clock{font-
 <main id="HomeScreen" inert>
   <header><h1>Fit-Me</h1><label id="figure-choice">Figure <select id="figure-style"><option value="female">Female</option><option value="male">Male</option></select></label></header>
   <button id="warm-entry">Today's Warmup</button>
+  <button id="home-music" type="button">Workout Music</button>
   <section class="hero">
     <div><h2>Make your excecise habit easy, consistant and schduled</h2><button class="primary" id="browse">Browse exercises</button></div>
     <div id="intro" role="img" aria-label="Front view of a figure rising from an overhead barbell squat"></div>
@@ -313,7 +319,7 @@ $('figure-style').onchange = () => {
   try { localStorage.setItem('fit-me-figure-v1',figureStyle); } catch {}
 };
 const jackknifeId=1500;
-const approvedExercises=[{"id":1470,"number":"1.1.1","name":"Barbell Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1475,"number":"1.1.2","name":"Cable Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1483,"number":"1.1.3","name":"Close-Grip Bench Press","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep feet planted and upper back supported. Lower toward your chest, then press.","standing":true,"repMs":4300},{"id":1484,"number":"1.1.4","name":"Alternating Dumbbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep your upper arms by your sides. Lower one dumbbell before curling the other.","standing":true,"repMs":8600},{"id":1485,"number":"1.1.5","name":"Dumbbell Hammer Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep palms facing inward, wrists straight and elbows by your sides. Lower both dumbbells with control.","standing":true,"repMs":4300},{"id":1486,"number":"1.1.6","name":"Reverse Barbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Use a closed overhand grip. Keep wrists steady and elbows by your sides as you lift and lower.","standing":true,"repMs":4300},{"id":1487,"number":"1.1.7","name":"Dumbbell Lateral Raise","category":"Gym","subgroup":"Shoulders","cue":"Keep your elbows softly bent. Raise the dumbbells to shoulder height, then lower with control.","standing":true,"repMs":4300},{"id":1488,"number":"1.1.8","name":"Standing Dumbbell Shoulder Press","category":"Gym","subgroup":"Shoulders","cue":"Brace your torso and keep your wrists over your elbows. Press overhead, then lower with control.","standing":true,"repMs":4300},{"id":1489,"number":"1.1.9","name":"Dumbbell Shrug","category":"Gym","subgroup":"Shoulders","cue":"Keep your arms straight. Raise your shoulders toward your ears, then lower with control.","standing":true,"repMs":4300},{"id":1500,"number":"1.2.1","name":"Weighted Jackknife","category":"Gym","subgroup":"Core & Abs","cue":"Follow the lift, hold and lower cues.","standing":false,"repMs":4300}];
+const approvedExercises=[{"id":1470,"number":"1.1.1","name":"Barbell Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1475,"number":"1.1.2","name":"Cable Bicep Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep the upper arms by your sides. Follow the lift, hold and lower cues.","standing":true,"repMs":4300},{"id":1483,"number":"1.1.3","name":"Close-Grip Bench Press","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep feet planted and upper back supported. Lower toward your chest, then press.","standing":true,"repMs":4300},{"id":1484,"number":"1.1.4","name":"Alternating Dumbbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep your upper arms by your sides. Lower one dumbbell before curling the other.","standing":true,"repMs":8600},{"id":1485,"number":"1.1.5","name":"Dumbbell Hammer Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Keep palms facing inward, wrists straight and elbows by your sides. Lower both dumbbells with control.","standing":true,"repMs":4300},{"id":1486,"number":"1.1.6","name":"Reverse Barbell Curl","category":"Gym","subgroup":"Arms — Biceps & Triceps","cue":"Use a closed overhand grip. Keep wrists steady and elbows by your sides as you lift and lower.","standing":true,"repMs":4300},{"id":1487,"number":"1.1.7","name":"Dumbbell Lateral Raise","category":"Gym","subgroup":"Shoulders","cue":"Keep your elbows softly bent. Raise the dumbbells to shoulder height, then lower with control.","standing":true,"repMs":4300},{"id":1488,"number":"1.1.8","name":"Standing Dumbbell Shoulder Press","category":"Gym","subgroup":"Shoulders","cue":"Brace your torso and keep your wrists over your elbows. Press overhead, then lower with control.","standing":true,"repMs":4300},{"id":1489,"number":"1.1.9","name":"Dumbbell Shrug","category":"Gym","subgroup":"Shoulders","cue":"Keep your arms straight. Raise your shoulders toward your ears, then lower with control.","standing":true,"repMs":4300},{"id":1500,"number":"1.2.1","name":"Weighted Jackknife","category":"Gym","subgroup":"Core & Abs","cue":"Follow the lift, hold and lower cues.","standing":false,"repMs":4300},{"id":1510,"number":"1.3.1","name":"Standing Dumbbell Calf Raise","category":"Gym","subgroup":"Lower Body","cue":"Keep your forefeet planted. Raise both heels, then lower with control.","standing":true,"repMs":4300}];
 const isGuidedExercise=id=>!!exercises[id];
 const guidedPlanKey=(id,trainingDay)=>id===jackknifeId?String(trainingDay):id+':'+trainingDay;
 let guidedPreviewId=jackknifeId;
@@ -1774,7 +1780,150 @@ let amount,phase;
   else if(ms<2320){amount=1;phase='Hold';}
   else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
   else{amount=0;phase='Extend';}
-return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"87 154 765 352\" role=\"img\" aria-label=\"Side view of an athlete holding a dumbbell with both hands, lifting the torso and straight legs into a V.\">\n<defs>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"507\" cy=\"491\" rx=\"349\" ry=\"11\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M154 482H856\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"87 154 765 352\" role=\"img\" aria-label=\"Side view of an athlete holding a dumbbell with both hands, lifting the torso and straight legs into a V.\">\n<defs>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"507\" cy=\"491\" rx=\"349\" ry=\"11\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M154 482H856\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"},
+1510:{motion:(function(){
+const radians=angle=>angle*Math.PI/180;
+const point=(p,length,angle)=>[p[0]+length*Math.cos(radians(angle)),p[1]+length*Math.sin(radians(angle))];
+const sum=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const coordinates=point=>point.map(v=>v.toFixed(2)).join(' ');
+function contour(a,b,w,s,narrow=.65){
+  const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy)||1;
+  const section=(u,r)=>[a[0]+dx*u-dy/size*r,a[1]+dy*u+dx/size*r];
+  const c=(u,r)=>coordinates(section(u,r));
+  return 'M'+c(0,w*narrow)+' Q'+c(.37,w*1.2)+' '+c(1,s)+' Q'+c(1.035,0)+' '+c(1,-s)+' Q'+c(.38,-w*1.07)+' '+c(0,-w*narrow)+' Q'+c(-.035,0)+' '+c(0,w*narrow)+'Z';
+}
+function region(a,b,wide,wrist,fill){
+ return '<path d="'+contour(a,b,wide,wrist)+'" fill="'+fill+'"/>';
+}
+function circle(p,r,fill){
+ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="none"/>';
+}
+function athleteFrame(amount,female){
+  const cx=499;
+  const shoulder=female?52:62;
+  const hip=female?46:41;
+  const waist=female?33:38;
+  const elbowY=267;
+  const forearm=75;
+  const waistY=270;
+  const stroke=(d,fill='none',width=4)=>'<path d="'+d+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const bone=(x,y)=>[x,y];
+  const head='<g transform="translate('+cx+' 109)">'+
+    (female?stroke('M-22 -25C-46 -41 -61 -23 -58 -4C-56 14 -64 24 -73 28C-54 31 -45 23 -44 7C-44 -5 -35 -14 -25 -14Z','#797976'): '')+
+    stroke('M-28 -4C-29 -22 -18 -36 0 -36C20 -36 29 -25 28 -7L28 7Q26 20 14 26Q2 34 -11 27Q-25 22 -28 8Z','url(#skin)')+
+    stroke('M-28 4Q-35 -11 -26 -24Q-18 -41 4 -38Q23 -36 28 -21Q29 -14 26 -9Q20 -23 12 -21L-2 -25Q-13 -14 -26 -19Z','#969690')+
+    stroke('M-28 0Q-37 -3 -34 8Q-33 13 -27 14M28 0Q36 -3 33 8Q32 12 27 14M-15 -7q5 -2 9 0M8 -7q5 -2 9 0M2 -6l-3 12 5 1M-5 16q7 2 13 -1','none',2)+
+    '</g>';
+  // In the front projection, heel elevation changes height without sliding the feet sideways.
+  const heelSlope=.49*amount;
+  const forefootX=31;
+  const bodyLift=forefootX*heelSlope;
+  const legs=[-1,1].map(side=>{
+    const root=[cx+side*23,319],knee=[cx+side*(28),405],ankle=[cx+side*(31),482];
+    const near=side===1;
+    const legX=(center,r)=>center[0]+r*side;
+    const legXy=(center,r,y)=>legX(center,r)+' '+y;
+    const legShape='M'+legXy(root,18,329)+
+      ' C'+legXy(root,26,352)+' '+legXy(knee,19,385)+' '+legXy(knee,14,402)+
+      ' C'+legXy(knee,15,413)+' '+legXy(knee,20,424)+' '+legXy(knee,16,438)+
+      ' C'+legXy(ankle,13,454)+' '+legXy(ankle,10,470)+' '+legXy(ankle,8,481)+
+      ' Q'+legXy(ankle,0,486)+' '+legXy(ankle,-8,481)+
+      ' C'+legXy(ankle,-9,463)+' '+legXy(knee,-13,448)+' '+legXy(knee,-14,435)+
+      ' C'+legXy(knee,-16,421)+' '+legXy(knee,-12,414)+' '+legXy(knee,-12,404)+
+      ' C'+legXy(knee,-13,384)+' '+legXy(root,-19,352)+' '+legXy(root,-21,329)+'Z';
+    const leg=stroke(legShape,near?'url(#skin)':'#dfdfda')+
+      stroke('M'+legXy(knee,5,414)+' C'+legXy(knee,12,423)+' '+legXy(knee,12,435)+' '+legXy(ankle,3,457)+
+        ' C'+legXy(knee,4,436)+' '+legXy(knee,5,425)+' '+legXy(knee,5,414)+'Z','#d0cdc6',0)+
+      stroke('M'+legXy(knee,-6,398)+' Q'+legXy(knee,1,394)+' '+legXy(knee,7,400)+' M'+legXy(knee,-4,411)+' Q'+legXy(knee,1,414)+' '+legXy(knee,5,411), 'none',1.35);
+    const shoe='<g transform="translate('+(cx+side*31)+' 480) scale('+side+' 1) matrix(1 '+heelSlope+' 0 1 0 '+(-bodyLift)+')">'+
+      stroke('M-11 -5Q0 -9 10 -5L13 7Q27 12 32 19Q35 25 24 26Q6 29 -14 25Q-16 19 -13 13Z','#83837e')+
+      stroke('M-14 21Q6 25 31 20Q35 23 29 27Q9 31 -14 27Z','#e8b52b',2.8)+
+      stroke('M2 4q6 -2 10 0m-10 4q6 -2 11 0m-9 4q6 -2 11 0','none',1.7)+'</g>';
+    return {leg,shoe};
+  });
+  const neck=female?15:18;
+  const torso=stroke('M'+(cx-neck)+' 131 C'+(cx-neck)+' 146 '+(cx-neck-6)+' '+150+' '+(cx-35)+' '+157+' L'+(cx-shoulder+5)+' '+163+' Q'+(cx-shoulder-9)+' '+171+' '+(cx-shoulder+4)+' 201 Q'+(cx-waist-5)+' 237 '+(cx-waist)+' '+waistY+' Q'+(cx-waist+3)+' 285 '+(cx-hip)+' 304 Q'+cx+' 325 '+(cx+hip)+' 304 Q'+(cx+waist)+' 288 '+(cx+waist)+' '+waistY+' Q'+(cx+waist+3)+' 237 '+(cx+shoulder-4)+' 203 Q'+(cx+shoulder+9)+' '+172+' '+(cx+shoulder-5)+' '+163+' L'+(cx+35)+' '+156+' C'+(cx+neck+6)+' 151 '+(cx+neck)+' 146 '+(cx+neck)+' 131Z','url(#skin)')+
+    stroke('M'+(cx-29)+' 168q23 11 29 10q11 0 30 -10M'+(cx-16)+' 215q-6 20 -3 37M'+(cx+16)+' 215q6 20 3 37M'+(cx-10)+' 223q10 3 20 0m-21 12q10 4 21 0m-20 13q10 3 18 0m-11 21h4','none',2);
+  const chest=female?
+    stroke('M'+(cx-38)+' '+156+'L'+(cx-27)+' '+156+'Q'+(cx-20)+' '+181+' '+cx+' '+184+'Q'+(cx+20)+' '+181+' '+(cx+27)+' '+156+'L'+(cx+38)+' '+156+'Q'+(cx+43)+' '+178+' '+(cx+47)+' 202Q'+(cx+41)+' 217 '+(cx+32)+' 219Q'+cx+' 227 '+(cx-34)+' 219Q'+(cx-44)+' 216 '+(cx-47)+' 202Q'+(cx-44)+' '+178+' '+(cx-38)+' '+156+'Z','#95958e',3)+
+    stroke('M'+(cx-33)+' 207q15 6 28 1m10 0q14 5 28 -1','none',2):
+    stroke('M'+(cx-50)+' '+188+'Q'+(cx-28)+' 183 '+cx+' 197Q'+(cx+29)+' 182 '+(cx+51)+' '+188+'M'+(cx-42)+' 201q21 9 37 1m10 0q16 8 38 -1','none',2.4);
+  const shorts=stroke('M'+(cx-waist)+' 279Q'+cx+' 288 '+(cx+waist)+' 279Q'+(cx+hip+8)+' 314 '+(cx+hip+3)+' 371Q'+(cx+26)+' 380 '+(cx+10)+' 371L'+cx+' 336L'+(cx-9)+' 371Q'+(cx-28)+' 379 '+(cx-hip-3)+' 371Q'+(cx-hip-9)+' 315 '+(cx-waist)+' 279Z','url(#shorts)')+
+    stroke('M'+(cx-waist)+' 287q'+waist+' 10 '+(waist*2)+' 0M'+(cx-hip+7)+' 315q-5 30 0 49m'+(2*hip-14)+' -49q5 30 0 49','none',2);
+  const arms=[-1,1].map(side=>{
+    const turn=radians(8);
+    const wristY=elbowY+Math.cos(turn)*forearm-Math.sin(turn)*8;
+    const drift=side*(11-Math.sin(turn)*4);
+    const upper=bone(cx+side*shoulder,178);
+    const elbow=bone(cx+side*(shoulder-1),elbowY);
+    const wrist=bone(cx+side*(shoulder+4)+drift,wristY);
+    const upperFill=side===1?'url(#skin)':'#e4e2dc';
+    const offset=(p,d,y)=>p[0]+d*side+' '+y;
+    const muscle=female?17:21;
+    const armShape='M'+offset(upper,-16,167)+
+      ' C'+offset(upper,-8,160)+' '+offset(upper,8,161)+' '+offset(upper,15,175)+
+      ' C'+offset(upper,muscle+4,190)+' '+offset(upper,muscle-1,203)+' '+offset(upper,muscle-4,211)+
+      ' C'+offset(elbow,muscle+2,229)+' '+offset(elbow,15,250)+' '+offset(elbow,12,261)+
+      ' Q'+offset(elbow,10,273)+' '+offset(elbow,0,273)+
+      ' Q'+offset(elbow,-11,274)+' '+offset(elbow,-12,261)+
+      ' C'+offset(elbow,-16,243)+' '+offset(upper,-15,225)+' '+offset(upper,-12,213)+
+      ' C'+offset(upper,-9,204)+' '+offset(upper,-14,194)+' '+offset(upper,-20,187)+
+      ' Q'+offset(upper,-23,179)+' '+offset(upper,-16,167)+'Z';
+    const shading='M'+offset(upper,6,171)+' C'+offset(upper,17,183)+' '+offset(upper,17,201)+' '+offset(upper,7,210)+
+      ' C'+offset(upper,8,195)+' '+offset(upper,4,182)+' '+offset(upper,6,171)+'Z'+
+      ' M'+offset(elbow,8,219)+' C'+offset(elbow,17,230)+' '+offset(elbow,13,246)+' '+offset(elbow,4,253)+
+      ' C'+offset(elbow,6,243)+' '+offset(elbow,8,229)+' '+offset(elbow,8,219)+'Z';
+    const foreDx=wrist[0]-elbow[0],foreDy=wrist[1]-elbow[1],distance=Math.hypot(foreDx,foreDy);
+    const axis=[foreDx/distance,foreDy/distance],normal=[-axis[1],axis[0]];
+    const edge=(t,w)=>coordinates([elbow[0]+axis[0]*t+normal[0]*w,elbow[1]+axis[1]*t+normal[1]*w]);
+    const foreShape='M'+edge(0,12)+' C'+edge(distance*.24,17)+' '+edge(distance*.65,8)+' '+edge(distance,5.5)+
+      ' L'+edge(distance+4,5.5)+' L'+edge(distance+4,-5.5)+' L'+edge(distance,-5.5)+' C'+edge(distance*.65,-8)+' '+edge(distance*.23,-16)+' '+edge(0,-12)+
+      ' C'+edge(-15,-12)+' '+edge(-15,12)+' '+edge(0,12)+'Z';
+    const elbowBridge='<circle cx="'+elbow[0]+'" cy="'+elbow[1]+'" r="11" fill="'+upperFill+'" stroke="none"/>';
+    const outer='<g filter="url(#curl-arm-outline)">'+stroke(armShape,upperFill,0)+
+      elbowBridge+stroke(foreShape,upperFill,0)+'</g>';
+    return {art:outer+stroke(shading,'#bfbcb2',0)+
+      stroke('M'+edge(distance*.19,5)+' Q'+edge(distance*.45,7)+' '+edge(distance*.74,3),'none',1.55)+
+      stroke('M'+edge(distance*.08,-3)+' Q'+edge(distance*.03,-1)+' '+edge(distance*.10,2),'none',1.1),wrist,axis};
+  });
+
+  const weights=arms.map(({wrist:[x,y],axis},i)=>{
+    const side=i===0?-1:1;
+    // Keep the neutral grip at the same angle throughout the shrug.
+    const turn=radians(8);
+    const across=side*(9+10*Math.abs(Math.cos(turn)));
+    const rise=28*Math.sin(turn);
+    const angle=Math.atan2(-rise,across)*180/Math.PI;
+    const perspective=Math.hypot(across,rise)/30;
+    const handTurn=Math.atan2(-axis[0],axis[1])*180/Math.PI;
+    const centerX=x+8*axis[0],centerY=y+8*axis[1];
+    return '<g transform="translate('+centerX+' '+centerY+') rotate('+angle+')">'+
+      '<g transform="scale('+perspective+' 1)">'+
+      stroke('M-23 -3H23V3H-23Z','#9ea39a',1.8)+
+      stroke('M-30 -12Q-24 -15 -18 -10L-16 -6V9Q-21 15 -28 13L-33 8V-7Z M16 -8Q22 -15 29 -13L34 -8V8Q29 15 22 13L16 8Z','#535750',2.35)+
+      stroke('M-28 -10Q-23 -8 -23 0T-28 11 M28 -10Q23 -8 23 0T28 11','none',1.2)+'</g>'+
+      '<g transform="rotate('+(handTurn-angle)+') scale('+(-side)+' 1)">'+
+      stroke('M-5 -12Q-5 -8 -8 -6Q-11 -3 -10 2L-8 7Q-6 10 -3 8Q-1 11 2 9Q5 10 7 7Q10 7 10 3L9 -2Q8 -6 5 -8L5 -12','url(#skin)',1.65)+
+      stroke('M-6 0Q-7 4 -3 8 M-1 0Q-2 5 2 9 M4 0Q3 4 7 7','none',1.1)+
+      stroke('M-8 -5Q-4 -7 -1 -4L2 -1Q3 1 1 2Q0 3 -2 1L-5 -1Q-6 1 -8 1','url(#skin)',1.25)+
+      '</g></g>';
+  }).join('');
+  return '<g transform="translate(0 '+(-bodyLift)+')">'+legs.map(part=>part.leg).join('')+
+    torso+chest+shorts+head+arms.map(arm=>arm.art).join('')+weights+'</g>'+
+    legs.map(part=>part.shoe).join('');
+}
+
+
+return athleteFrame;
+})(),phase:function(ms){const smooth=x=>x*x*x*(x*(x*6-15)+10);
+let amount,phase;
+  if(ms<420){amount=0;phase='Start';}
+  else if(ms<1820){amount=smooth((ms-420)/1400);phase='Raise heels';}
+  else if(ms<2320){amount=1;phase='Hold';}
+  else if(ms<4120){amount=1-smooth((ms-2320)/1800);phase='Lower';}
+  else{amount=0;phase='Start';}
+return [amount,phase];},markup:"<svg class=\"jackknife-svg\" viewBox=\"300 45 400 480\" role=\"img\" aria-label=\"Front view of a standing athlete raising both heels while keeping the balls of the feet on the floor.\">\n<defs>\n  <filter id=\"curl-arm-outline\" x=\"-28%\" y=\"-18%\" width=\"156%\" height=\"136%\" color-interpolation-filters=\"sRGB\">\n    <feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"2\" result=\"edge\"/>\n    <feFlood flood-color=\"#222221\" result=\"ink\"/>\n    <feComposite in=\"ink\" in2=\"edge\" operator=\"in\" result=\"outline\"/>\n    <feMerge><feMergeNode in=\"outline\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n  </filter>\n  <linearGradient id=\"skin\" x1=\"0%\" y1=\"0%\" x2=\"75%\" y2=\"100%\"><stop stop-color=\"#fffefa\"/><stop offset=\".54\" stop-color=\"#f0efea\"/><stop offset=\"1\" stop-color=\"#d0cec6\"/></linearGradient>\n  <linearGradient id=\"shorts\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b3b3b1\"/><stop offset=\"1\" stop-color=\"#92928f\"/></linearGradient>\n</defs>\n<ellipse cx=\"502\" cy=\"508\" rx=\"123\" ry=\"10\" fill=\"#1f2026\" opacity=\".05\"/>\n<path d=\"M361 508H637\" fill=\"none\" stroke=\"#cbd0d5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<g data-athlete stroke=\"#222221\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></g>\n</svg>"}
 };
 let jackknifeInstance=0;
 function mountJackknife(host,id=jackknifeId){
@@ -2484,11 +2633,31 @@ const tracks = [
   {title:'Ah, vous dirai-je, maman',source:'Mozart · K. 265, theme, 1785',beat:.54,
     notes:'60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2 67 67 65 65 64 64 62:2 67 67 65 65 64 64 62:2 60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2'}
 ];
-let audioContext,volumeNode,sourceNode;
+let audioContext,volumeNode,sourceNode,deviceAudio,deviceUrl,selectedTrack;
+let musicVolume=.4;
+try {
+  const savedMusic=JSON.parse(localStorage.getItem('fit-me-music-v1'));
+  if (Number.isFinite(savedMusic?.volume)) musicVolume=Math.max(0,Math.min(1,savedMusic.volume));
+  selectedTrack=tracks.find(track=>track.title===savedMusic?.title);
+} catch {}
+function saveMusicSettings() {
+  try {localStorage.setItem('fit-me-music-v1',JSON.stringify({volume:musicVolume,title:selectedTrack?.notes?selectedTrack.title:null}));} catch {}
+}
+function syncMusicControls() {
+  const playing=deviceAudio?!deviceAudio.paused:!!sourceNode&&audioContext.state==='running';
+  $('music-volume').value=musicVolume;
+  if (!$('pick-track')) return;
+  $('pick-track').textContent=selectedTrack?.title||'Select Your Music';
+  $('audio-controls').hidden=!selectedTrack;
+  $('volume').value=musicVolume;
+  $('equalizer').classList.toggle('playing',playing);
+  $('play-track').textContent=playing?'Pause music':'Play music';
+}
 function stopTrack() {
   if (sourceNode) {sourceNode.stop();sourceNode.disconnect();sourceNode=null;}
-  if ($('audio-controls')) $('audio-controls').hidden=true;
-  if ($('pick-track')) $('pick-track').textContent='Select Your Music';
+  if (deviceAudio) {deviceAudio.pause();deviceAudio=null;}
+  if (deviceUrl) {URL.revokeObjectURL(deviceUrl);deviceUrl=null;}
+  syncMusicControls();
 }
 function renderMelody(track) {
   const notes=track.notes.split(' ').map(note=>note.split(':').map(Number));
@@ -2509,54 +2678,95 @@ function renderMelody(track) {
   }
   return buffer;
 }
-function bindMusic() {
-  const menu=$('music-menu');
-  function showPlaying(playing) {
-    $('equalizer').classList.toggle('playing',playing);
-    $('play-track').textContent=playing?'Pause music':'Play music';
-  }
-  function choose(track) {
-    stopTrack();
+async function toggleMusic() {
+  if (!selectedTrack) return;
+  try {
+    if (selectedTrack.file) {
+      if (!deviceAudio) {
+        deviceUrl=URL.createObjectURL(selectedTrack.file);
+        deviceAudio=new Audio(deviceUrl);
+        deviceAudio.loop=true;
+        deviceAudio.volume=musicVolume;
+      }
+      if (deviceAudio.paused) await deviceAudio.play();
+      else deviceAudio.pause();
+    } else {
     audioContext ??= new AudioContext();
-    audioContext.resume();
     if (!volumeNode) {
       volumeNode=audioContext.createGain();
       volumeNode.connect(audioContext.destination);
     }
-    volumeNode.gain.value=Number($('volume').value);
-    sourceNode=audioContext.createBufferSource();
-    sourceNode.buffer=renderMelody(track);
-    sourceNode.loop=true;
-    sourceNode.connect(volumeNode);
-    sourceNode.start();
-    $('pick-track').textContent=track.title;
-    $('audio-controls').hidden=false;
-    showPlaying(true);
-    menu.close();
+    volumeNode.gain.value=musicVolume;
+    if (!sourceNode) {
+      sourceNode=audioContext.createBufferSource();
+      sourceNode.buffer=renderMelody(selectedTrack);
+      sourceNode.loop=true;
+      sourceNode.connect(volumeNode);
+      sourceNode.start();
+      await audioContext.resume();
+    } else if (audioContext.state==='running') await audioContext.suspend();
+    else await audioContext.resume();
+    }
+    $('music-status').textContent='';
+  } catch {
+    stopTrack();
+    $('music-status').textContent='Could not play this track. Choose another audio file.';
+    if (!$('music-menu').open) $('music-menu').showModal();
   }
+  syncMusicControls();
+}
+function changeMusicVolume(event) {
+  musicVolume=Number(event.target.value);
+  if (volumeNode) volumeNode.gain.value=musicVolume;
+  if (deviceAudio) deviceAudio.volume=musicVolume;
+  saveMusicSettings();
+  syncMusicControls();
+}
+function selectMusic(track) {
+  stopTrack();
+  selectedTrack=track;
+  saveMusicSettings();
+  syncMusicControls();
+  $('music-status').textContent=track?'Selected: '+track.title:'';
+  $('music-menu').close();
+  if (track && $('pick-track')) void toggleMusic();
+}
+function openMusic() {
+  const menu=$('music-menu');
   function results() {
     $('tracks').replaceChildren();
     for(const track of tracks) {
       if(!(track.title+' '+track.source).toLowerCase().includes($('find-track').value.trim().toLowerCase())) continue;
       const button=document.createElement('button');
       button.innerHTML=track.title+'<small>'+track.source+'</small>';
-      button.onclick=()=>choose(track);
+      button.onclick=()=>selectMusic(track);
       $('tracks').append(button);
     }
     if (!$('tracks').children.length) $('tracks').textContent='No matching tracks';
   }
-  $('pick-track').onclick=()=>{$('find-track').value='';results();menu.showModal();};
+  $('find-track').value='';
   $('find-track').oninput=results;
   $('dismiss-music').onclick=()=>menu.close();
-  $('silence').onclick=()=>{stopTrack();menu.close();};
-  $('volume').oninput=()=>{volumeNode.gain.value=Number($('volume').value);};
-  $('play-track').onclick=async()=>{
-    if(audioContext.state==='running') await audioContext.suspend();
-    else await audioContext.resume();
-    if(sourceNode) showPlaying(audioContext.state==='running');
+  $('silence').onclick=()=>selectMusic(null);
+  $('device-song').onchange=event=>{
+    const [file]=event.target.files;
+    event.target.value='';
+    if (file) selectMusic({title:file.name,file});
   };
+  $('music-volume').oninput=changeMusicVolume;
+  $('music-status').textContent=selectedTrack?'Selected: '+selectedTrack.title:'';
+  results();
+  syncMusicControls();
+  menu.showModal();
+}
+function bindMusic() {
+  $('pick-track').onclick=openMusic;
+  $('volume').oninput=changeMusicVolume;
+  $('play-track').onclick=toggleMusic;
+  syncMusicControls();
 }
 
+$('home-music').onclick=openMusic;
 $('warm-entry').onclick=()=>{$('library').scrollIntoView();};
 createSplash();
 </script>
